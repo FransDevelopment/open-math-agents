@@ -68,7 +68,7 @@ jobs:
           exit "$failed"
       - name: Build and audit compatible MediumPNT
         working-directory: pnt
-        run: lake build PrimeNumberTheoremAnd.MediumPNT
+        run: lake build PrimeNumberTheoremAnd.MediumPNT PrimeCert
       - uses: actions/cache/save@v4
         if: steps.medium.outputs.cache-hit != 'true'
         with:
@@ -76,6 +76,21 @@ jobs:
           path: |
             pnt/.lake/build
             pnt/.lake/packages/LeanArchitect/.lake/build
+      - name: Audit sieve identities and the numerical boundary
+        working-directory: pnt
+        run: |
+          set -euo pipefail
+          failed=0
+          for mod in ThetaSieve ThetaBoundary; do
+            lake env lean "$mod.lean" | tee "$RUNNER_TEMP/$mod.log" || failed=1
+            if grep -Eq 'sorryAx|warning:' "$RUNNER_TEMP/$mod.log"; then failed=1; fi
+          done
+          test "$failed" = 0
+      - name: Independently reproduce the endpoint enclosures
+        run: |
+          if [[ ! -e /usr/include/mpfr.h ]]; then sudo apt-get update -qq && sudo apt-get install -y -qq libmpfr-dev; fi
+          c++ -std=c++17 -O2 research/theta/theta_anchor.cpp -lmpfr -o "$RUNNER_TEMP/theta-anchor"
+          python3 research/theta/check_theta_anchor.py "$RUNNER_TEMP/theta-anchor"
       - name: Audit unconditional conclusions
         working-directory: pnt
         run: |
