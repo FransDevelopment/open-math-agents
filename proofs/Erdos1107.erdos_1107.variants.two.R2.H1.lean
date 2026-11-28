@@ -189,8 +189,8 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
   have hy_lt : y ^ 2 < (a : ℤ) * (n : ℤ) := lt_of_le_of_lt hy_le (by exact_mod_cast hYsq)
   have hz_lt : z ^ 2 < (a : ℤ) := lt_of_le_of_lt hz_le (by exact_mod_cast hZsq)
   have hfeq1 : (((a : ℤ) * x - y : ℤ) : ZMod n) = 0 := by
-    have h1 := congrArg Prod.fst hfeq
-    dsimp only [f] at h1
+    have h1 : (((a : ℤ) * (p₁.1 : ℤ) - (p₁.2.1 : ℤ) : ℤ) : ZMod n) =
+        (((a : ℤ) * (p₂.1 : ℤ) - (p₂.2.1 : ℤ) : ℤ) : ZMod n) := congrArg Prod.fst hfeq
     have hsub : (((a : ℤ) * (p₁.1 : ℤ) - (p₁.2.1 : ℤ) : ℤ) : ZMod n) -
         (((a : ℤ) * (p₂.1 : ℤ) - (p₂.2.1 : ℤ) : ℤ) : ZMod n) = 0 := sub_eq_zero.mpr h1
     have hcast : ((a : ℤ) * x - y : ℤ) =
@@ -200,8 +200,8 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
     rw [hcast, Int.cast_sub]
     exact hsub
   have hfeq2 : (((y - β * z : ℤ)) : ZMod a) = 0 := by
-    have h2 := congrArg Prod.snd hfeq
-    dsimp only [f] at h2
+    have h2 : (((p₁.2.1 : ℤ) - β * (p₁.2.2 : ℤ) : ℤ) : ZMod a) =
+        (((p₂.2.1 : ℤ) - β * (p₂.2.2 : ℤ) : ℤ) : ZMod a) := congrArg Prod.snd hfeq
     have hsub : (((p₁.2.1 : ℤ) - β * (p₁.2.2 : ℤ) : ℤ) : ZMod a) -
         (((p₂.2.1 : ℤ) - β * (p₂.2.2 : ℤ) : ℤ) : ZMod a) = 0 := sub_eq_zero.mpr h2
     have hcast : (y - β * z : ℤ) =
