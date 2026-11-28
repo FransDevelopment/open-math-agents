@@ -23,14 +23,15 @@ theorem state_error {E : Type*} [NormedAddCommGroup E]
   induction m with
   | zero => simp [h0]
   | succ k ih =>
-    rw [Finset.sum_range_succ, add_comm]
+    rw [Finset.sum_range_succ]
     calc
       _ ≤ ‖x (k + 1) - P k (x (k + 1))‖ + ‖P k (x (k + 1)) - y (k + 1)‖ := by
-        exact norm_sub_le _ _ _
-      _ ≤ _ := by
+        simpa only [dist_eq_norm] using dist_triangle (x (k+1)) (P k (x (k+1))) (y (k+1))
+      _ ≤ ‖x (k+1) - P k (x (k+1))‖ + (∑ i ∈ Finset.range k, ‖x (i+1) - P i (x (i+1))‖) := by
         apply add_le_add_left
         rw [hx k, hy k]
         exact ((hP k _ _).trans (hU k _ _)).trans ih
+      _ = _ := add_comm _ _
 
 open scoped InnerProductSpace in
 theorem amplitude_error {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -43,7 +44,7 @@ theorem amplitude_error {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     ‖⟪φ, x m⟫_ℂ - ⟪φ, y m⟫_ℂ‖ ≤
       ‖φ‖ * ∑ k ∈ Finset.range m, ‖x (k + 1) - P k (x (k + 1))‖ := by
   rw [← inner_sub_right]
-  exact (norm_inner_le_norm _ _).trans
+  exact (norm_inner_le_norm (𝕜 := ℂ) φ (x m - y m)).trans
     (mul_le_mul_of_nonneg_left (state_error U P x y hU hP h0 hx hy m) (norm_nonneg _))
 
 end NullConeCuts
