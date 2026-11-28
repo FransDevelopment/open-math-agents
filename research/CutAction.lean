@@ -46,7 +46,7 @@ theorem primitive_derivative (ω r : ℝ) (hω : 0 < ω) (hr : 0 < r) (u v : ℝ
   have hd := ((hx.pow 2).mul (bessel_density_derivative ω r hr u v hu hv)).sub
     ((((hx.div_const ω).mul hu).mul hv))
   convert hd using 1 <;> try rfl
-  all_goals try simp only [Pi.mul_apply, Pi.pow_apply, Pi.div_apply]
+  all_goals try simp only [Pi.mul_apply, Pi.pow_apply]
   all_goals field_simp
   all_goals ring
 
