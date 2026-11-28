@@ -65,5 +65,55 @@ theorem repeated_interior (p r P a b c : ℕ) (hp : 2 ≤ p) (hr : 3 ≤ r) (hP 
   · exact dvd_mul_right P _
   · ring
 
+def base (n : ℕ) (d : ℕ → ℕ) := ∏ t ∈ n.primeFactors, t^(d t-1)
+
+private theorem product_dvd {s : Finset ℕ} {f g : ℕ → ℕ} (h : ∀ t ∈ s, f t ∣ g t) :
+    (∏ t ∈ s, f t) ∣ ∏ t ∈ s, g t := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.prod_insert ha]
+    exact Nat.mul_dvd_mul (h a (Finset.mem_insert_self ..))
+      (ih (fun t ht => h t (Finset.mem_insert_of_mem ht)))
+
+theorem divides_base (n : ℕ) (hn : 0 < n) (d : ℕ → ℕ)
+    (hd : ∀ t ∈ n.primeFactors, n.factorization t + 1 ≤ d t) : n ∣ base n d := by
+  calc
+    n = ∏ t ∈ n.primeFactors, t^(n.factorization t) := Nat.prod_primeFactors_pow_factorization hn.ne'
+    _ ∣ _ := product_dvd (fun t ht => pow_dvd_pow _ (by have := hd t ht; omega))
+
+theorem card_base (n : ℕ) (d : ℕ → ℕ) (hd : ∀ t ∈ n.primeFactors, 1 ≤ d t) :
+    (base n d).divisors.card = ∏ t ∈ n.primeFactors, d t := by
+  rw [base, ← ArithmeticFunction.sigma_zero_apply]
+  rw [ArithmeticFunction.IsMultiplicative.map_prod _ ArithmeticFunction.isMultiplicative_sigma]
+  · apply Finset.prod_congr rfl
+    intro t ht
+    rw [ArithmeticFunction.sigma_zero_apply_prime_pow (Nat.prime_of_mem_primeFactors ht)]
+    have := hd t ht
+    omega
+  · intro a ha b hb hab
+    exact (((Nat.coprime_primes (Nat.prime_of_mem_primeFactors ha)
+      (Nat.prime_of_mem_primeFactors hb)).2 hab).pow_left _).pow_right _
+
+theorem fresh_coprime (n q : ℕ) (d : ℕ → ℕ) (hq : q.Prime)
+    (hbig : ∀ t ∈ n.primeFactors, t < q) : (base n d).Coprime q := by
+  apply Nat.Coprime.prod_left
+  intro t ht
+  exact ((Nat.coprime_primes (Nat.prime_of_mem_primeFactors ht) hq).2 (hbig t ht).ne).pow_left _
+
+theorem twentyfive :
+    let W : ℕ := 625*200003^4
+    25 ∣ W ∧ 10^24 ≤ W ∧ W < 10^25 ∧ W.divisors.card = 25 := by
+  dsimp only
+  have hp : Nat.Prime 200003 := by norm_num
+  have hcop : Nat.Coprime (5^4) 200003 := by norm_num [Nat.Coprime, Nat.gcd]
+  refine ⟨?_, by norm_num, by norm_num, ?_⟩
+  · exact dvd_mul_of_dvd_left (by decide : 25 ∣ 625) _
+  · change ((5^4)*200003^4 : ℕ).divisors.card = 25
+    rw [(hcop.pow_right 4).card_divisors_mul, ← ArithmeticFunction.sigma_zero_apply,
+      ArithmeticFunction.sigma_zero_apply_prime_pow (by decide : Nat.Prime 5),
+      ← ArithmeticFunction.sigma_zero_apply, ArithmeticFunction.sigma_zero_apply_prime_pow hp]
+
+
 end
 end DivisorAllocation
