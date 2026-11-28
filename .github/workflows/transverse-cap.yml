@@ -31,9 +31,16 @@ jobs:
         working-directory: fc
         run: |
           set -euo pipefail
-          for module in Transverse Bounds; do
+          lib=.lake/build/lib/lean
+          mkdir -p "$lib"
+          result=0
+          for module in Transverse Bounds BesselProfiles; do
             cp "../research/transverse-cap/$module.lean" .
-            lake env lean "$module.lean" | tee "$RUNNER_TEMP/$module.log"
-            python3 ../research/effective/audit.py "$RUNNER_TEMP/$module.log" "$module.lean"
+            if lake env lean -o "$lib/$module.olean" "$module.lean" | tee "$RUNNER_TEMP/$module.log"; then
+              python3 ../research/effective/audit.py "$RUNNER_TEMP/$module.log" "$module.lean" || result=1
+            else
+              result=1
+            fi
           done
           python3 ../research/transverse-cap/check_transverse.py
+          exit "$result"

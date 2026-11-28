@@ -38,7 +38,7 @@ theorem sinh_strict_scaling (x c : ℝ) (hx : 0 < x) (hc : 0 < c) (hc1 : c < 1) 
     exact Real.sinh_pos_iff.mpr hy
   have h : Real.sinh (c • x + (1-c) • (0:ℝ)) <
       c • Real.sinh x + (1-c) • Real.sinh 0 :=
-    hconv.2 hx.le (le_refl 0) hx.ne' hc (by linarith) (by ring)
+    hconv.2 hx.le (show (0:ℝ) ∈ Set.Ici 0 by simp) hx.ne' hc (by linarith) (by ring)
   simpa [smul_eq_mul] using h
 
 /-- When w is the positive first Dirichlet radial eigenfunction and c the
