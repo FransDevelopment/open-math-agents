@@ -1,4 +1,4 @@
-import BesselSeries
+import BesselProfiles
 
 namespace CapRoot
 open scoped BigOperators
@@ -32,7 +32,8 @@ theorem wall_taylor (s : ℝ) (hs : 0 ≤ s) (hu : s ≤ 6) :
   have hnorm (k : ℕ) : ‖f (k+6)‖ ≤ 1/10000*(1/2:ℝ)^k := by
     simpa [f,norm_mul,norm_pow,Real.norm_eq_abs,abs_of_nonneg (pos _)] using ht k
   have hg : HasSum (fun k : ℕ => (1/10000:ℝ)*(1/2:ℝ)^k) (1/5000:ℝ) := by
-    convert (hasSum_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num : (1/2:ℝ)<1)).mul_left (1/10000:ℝ) using 1 <;> norm_num
+    rw [show (1/5000:ℝ) = (1/10000:ℝ)*2 by norm_num]
+    exact hasSum_geometric_two.mul_left (1/10000:ℝ)
   have hsum : Summable f := (summable_nat_add_iff 6).1 (Summable.of_norm_bounded hg.summable hnorm)
   have split := hsum.sum_add_tsum_nat_add 6
   have hfinite : (∑ i ∈ Finset.range 6, f i) = poly s := by
@@ -78,6 +79,17 @@ theorem half_first_zero (z : ℝ) (hz : 0 < z) (hzero : profile 0 (z^2)=0)
     · have hp := hbefore (121/50) (by norm_num) hlt
       linarith
 
+/-- For the first positive zero, the normalized free spectator slope lies
+at least one half below the coupled slope at the axis of the half-cap. -/
+theorem half_cap_separation (z : ℝ) (hz : 0 < z) (hzero : profile 0 (z^2)=0)
+    (hbefore : ∀ x, 0 < x → x < z → 0 < profile 0 (x^2)) :
+    2*(z/2)*(∫ t in (0:ℝ)..1,
+      CapBounds.exteriorIntegrand (profile 0) (profile 1) (z/2) t) + 1/2 <
+      -4*Real.exp (2*Real.cos (z/2))*Real.sin (z/2) := by
+  have ⟨hl, hu⟩ := half_first_zero z hz hzero hbefore
+  linarith only [CapBounds.interior (z/2) hl.le hu.le, CapBessel.exterior (z/2) hl.le hu.le]
+
 end CapRoot
 #print axioms CapRoot.wall_taylor
 #print axioms CapRoot.half_first_zero
+#print axioms CapRoot.half_cap_separation
