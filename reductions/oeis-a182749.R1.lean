@@ -66,10 +66,8 @@ theorem repeated_interior (p r P a b c : ℕ) (hp : 2 ≤ p) (hr : 3 ≤ r) (hP 
   · exact dvd_mul_right P _
   · ring
 
-def base (n : ℕ) (d : ℕ → ℕ) := ∏ t ∈ n.primeFactors, t^(d t-1)
-
 theorem fresh_coprime (n q : ℕ) (d : ℕ → ℕ) (hq : q.Prime)
-    (hbig : ∀ t ∈ n.primeFactors, t < q) : (base n d).Coprime q := by
+    (hbig : ∀ t ∈ n.primeFactors, t < q) : (∏ t ∈ n.primeFactors, t^(d t-1)).Coprime q := by
   apply Nat.Coprime.prod_left
   intro t ht
   exact ((Nat.coprime_primes (Nat.prime_of_mem_primeFactors ht) hq).2 (hbig t ht).ne).pow_left _
@@ -81,11 +79,13 @@ private theorem two_prime_fourth_powers (a b : ℕ) (ha : a.Prime) (hb : b.Prime
     ArithmeticFunction.sigma_zero_apply_prime_pow ha,
     ← ArithmeticFunction.sigma_zero_apply, ArithmeticFunction.sigma_zero_apply_prime_pow hb]
 
+private theorem prime200003 : Nat.Prime 200003 := by norm_num
+
 theorem twentyfive :
     let W : ℕ := 625*200003^4
     25 ∣ W ∧ 10^24 ≤ W ∧ W < 10^25 ∧ W.divisors.card = 25 := by
   refine ⟨dvd_mul_of_dvd_left (by decide : 25 ∣ 625) _, by decide, by decide, ?_⟩
-  exact two_prime_fourth_powers 5 200003 (by decide) (by decide) (by decide)
+  exact two_prime_fourth_powers 5 200003 (by decide) prime200003 (by decide)
 
 
 /-- Below the uniform 3^m threshold, a finite calculation handles every
@@ -173,7 +173,7 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
     have hn_eq : n = p ^ n.factorization p := by
       change n = ∏ t ∈ s, t ^ n.factorization t at hnprod
       simpa [hset] using hnprod
-    have hrep : 2 ≤ n.factorization p := by simpa [hpr] using hr
+    have hrep : 2 ≤ n.factorization p := by rw [hpr] at hr; omega
     obtain ⟨a, ha⟩ : ∃ a, n.factorization p = a+2 := ⟨n.factorization p - 2, by omega⟩
     have hlow : a+3 ≤ p^(a+1) := by
       by_cases hpbin : p = 2
@@ -202,7 +202,12 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
         (hm : p * f p * f P = p^(n.factorization p)*P^(n.factorization P)) :
         ∃ d : ℕ → ℕ, P ∣ d p ∧ (∀ t ∈ s, n.factorization t + 1 ≤ d t) ∧
           p * (∏ t ∈ s, d t) = ∏ t ∈ s, t ^ n.factorization t := by
-      apply extend_budgets s {p,P} _ f _ _ (by simpa using And.intro hp hP) (by simp) ht
+      apply extend_budgets s {p,P} _ f _ _ (by
+        intro t h
+        simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        rcases h with rfl | rfl
+        · exact hp
+        · exact hP) (by simp) ht
       · intro t h
         simp only [Finset.mem_insert, Finset.mem_singleton] at h
         rcases h with rfl | rfl
@@ -237,7 +242,13 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
         obtain ⟨h1,h2,h3,h4',h5⟩ := repeated_interior p r P a b c hp2 h3r h3P
         let f (t : ℕ) := if t=p then P*p^a else if t=r then r^(b+1) else r*P^c
         apply extend_budgets s {p,r,P} _ f _ _
-          (by simpa using And.intro hp (And.intro hrmem hP)) (by simp) ht
+          (by
+            intro t h
+            simp only [Finset.mem_insert, Finset.mem_singleton] at h
+            rcases h with rfl | rfl | rfl
+            · exact hp
+            · exact hrmem
+            · exact hP) (by simp) ht
         · intro t h
           simp only [Finset.mem_insert, Finset.mem_singleton] at h
           rcases h with rfl | rfl | rfl
