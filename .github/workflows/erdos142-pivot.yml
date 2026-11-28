@@ -1,0 +1,30 @@
+name: Check Erdos 142 finite bounds
+on:
+  push:
+    branches: [research/erdos142-pivot]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/erdos142
+      - name: Check proofs and audit axioms
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan.sh"
+          sh "$RUNNER_TEMP/elan.sh" -y --default-toolchain none
+          "$HOME/.elan/bin/lean" +leanprover/lean4:v4.33.1 research/erdos142/Pivot.lean | tee "$RUNNER_TEMP/audit"
+          python3 - "$RUNNER_TEMP/audit" <<'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text()
+          for name in ("pivot_bound", "exact_five", "exact_seven"):
+              pattern = rf"'Erdos142Finite\.{name}' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])"
+              match = re.search(pattern, log)
+              assert match, name
+              axioms = {s.strip() for s in (match[1] or "").split(",") if s.strip()}
+              assert axioms <= {"propext", "Classical.choice", "Quot.sound"}, axioms
+          PY
