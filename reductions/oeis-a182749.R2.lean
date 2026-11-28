@@ -496,37 +496,8 @@ private theorem tail_window (lo : H1) (hi : H2) (x : ℝ) (hx : 100000000 < x) :
   have hy : y=x+x*d := by dsimp [y]; ring
   nlinarith [mul_le_mul_of_nonneg_right hyx hd.le,mul_pos hpos hd]
 
-/-- Every integer in (a,b] divides M. -/
-def Covers (M a b : ℕ) : Prop := ∀ d, a < d → d ≤ b → d ∣ M
-
-theorem cover_join {M a b c : ℕ} (lo : Covers M a b) (hi : Covers M b c) :
-    Covers M a c := by
-  intro d ha hc
-  by_cases h : d ≤ b
-  · exact lo d ha h
-  · exact hi d (by omega) hc
-
-def checkBlock (M a : ℕ) : ℕ → Bool
-  | 0 => true
-  | n + 1 => decide (M % (a+n+1) = 0) && checkBlock M a n
-
-theorem cover_of_check (M a n : ℕ) (h : checkBlock M a n = true) :
-    Covers M a (a+n) := by
-  induction n with
-  | zero =>
-    intro d ha hd
-    omega
-  | succ n ih =>
-    simp only [checkBlock, Bool.and_eq_true, decide_eq_true_eq] at h
-    intro d ha hd
-    by_cases hdn : d ≤ a+n
-    · exact ih h.2 d ha hdn
-    · have he : d = a+n+1 := by omega
-      rw [he]
-      exact Nat.dvd_of_mod_eq_zero h.1
-
 theorem prime_of_coprime {q B M : ℕ} (hq : 1 < q) (hsize : q ≤ B^2)
-    (hcover : Covers M 0 B) (hc : q.Coprime M) : q.Prime := by
+    (hcover : ∀ i, 0 < i → i ≤ B → i ∣ M) (hc : q.Coprime M) : q.Prime := by
   by_contra h
   have hsq := Nat.minFac_sq_le_self (by omega : 0 < q) h
   have hqmin := Nat.minFac_prime (by omega : q ≠ 1)
@@ -537,75 +508,36 @@ theorem prime_of_coprime {q B M : ℕ} (hq : 1 < q) (hsize : q ≤ B^2)
     omega
   exact (Nat.not_coprime_of_dvd_of_dvd hqmin.one_lt (Nat.minFac_dvd q)
     (hcover _ hqmin.pos hle)) hc
-private def modulus : ℕ := 0x2eaed76ca0c23b0be2d8fa6db1d530fe4dc257b1c0c926050d87583d0bdad3ea0169ae86ba3302bdc56e984c004f1c59f6cf6e16e8c405d4157272afd774dc967f4edb8b8563ec2af77b2c9b17c19bf3e0cf014c0b160cd718c7ea80e722053fe9536f48d8a22c1e11e165cc3a7ae2188a51433c46925454353fec601ab12fdc3f47992b16c287a1805abe7f895599635b596f76983435aea3f70ac198ef0d0f5e02d40b8923f4e35222fcbab0cd7d7faacf6164cc7387e5eeda778c926a72cf380b8c7d73a778024f0ce943359fa4c9967a2a76982d68c0772d71504da14db56eeb32d133ad9b56fb8a0f33f52c095c11e77b8d0d0fc3df8af2d32d794db241663b86866f502088ea9cf243404c093f4719c3c0dd95891a9005128f6fb5df206ddb2bb1d7250a6122ae54a52b53f00029f5e6fdffdf94adb15be306eab78af79965111e45fd911b142cc51559ab42ea0b2a80b65be4809cdfd815203a680e8921729be088e65ced5af81be3d05b309b71987d96c022ffac9f058e135abf6b626a07c9ef1ea5e8abb63d88c6ab9f0235ceecf6d74f414c2ff45d0294fc7d71474687cb45e6c557d426842ef73dcedd343aca5e41a8286c14c1715a49b1ad5052f915c9c6e2aa5d6618aac6bbdaa684f9d34591554e809a9cb7ea0c35869857a023f664dba31eaaeda8e04cddc607a076185d45fbf678a641b345e77b0db444d73893bb30087feb19aca8acc68abe31aaceb69656b6af26bff2172afbc120867f9b13c943cc1557d5bc574cf468d67aed24c5b9677ce85695a13fbcd814b46664fb29ac47653e66097ba494501cd34a68a82fad051ffbd66e61e56a339d1612c93f39cbd19c8e3f4691c7df1cd05a7e2b3ac7b1c979f6be675d69161a5cbc07a9af7a964559e5e90a9cb9852cb98c6461bce5d82b4f898b4886864ab184fda941d662725445953db491bdfa56aa06c123ba1ada39175f3917c0c1a97a464f267ce8b9a83bac084bf6fc18fddefc6e9c68afef8db77974d5872ff11ec742d1b4a2598e986e81aabd57b3a2061f210bb754af0fcc5374fd6f63ceb1982fd588e20f8e05a61e55a718e92bf9b0762329cb2064d6fc5deb1042b1db4c8c8d949c3b966fc32ee50a569f4bf5707db3ed98e34d3a72e8b786552687adb407d3601ede4bd30c2d9d819a8ec91e7d740f5f41cc294ef040d4cbf2a44b97c49b7b1c2ca807405dc1541c52cf7e270f79cb39a24607a6f66aab7936ceaac917ab0546dc8da71c86fb81228eb8e69148c193ea40167f75f3bacf76484eb762d42eec0c6ebaba745d618deb6b818824c913d6b4d1756c2fa472922be27066b251e642070eec9f835459ff1f85fd5ccbc5d9e77c6655c6ff2f716bff6d01853304f615bb9b2f2a1392541c1aad978a7b7e6b60b639bd47385137a51094662e7f362ba3a06ff563e72060348ca9317cc7f8a9766fc002ed781824b73731ada045dff5d15ce540048d2c4526ed21120f876935e2d849e363efb230133041724cea0bef1a510588859bc2aefefce18da687a13fa8c7211e987444df0a80fa9d29211df63749200dcf64ce5b1738122cd0181b747d213bbfdaf51c8b6d44cb61e733c0e05fddc0228a91982bc0395f954ac97b65c2277256e0b41edc2a6d3b2b2a19606e085b31a82055dcfd1f018fca6cc8d09313e800ed70e085563c34fabc0d5ee7b805525fe3dd6e5ad4bbe2ace8ca774a7e790d45a8a202ac2055d9cc23c30645d32053bc79dd07a8faf0ab4e0db9b950ee3a0cc7f9b56d95744ebcdf6a7fe35084b79ee67250e2a291272e7be06a9d963b64a0ddd0ff87da30bc524539a9550f9456ade34521c53ff729129c1f93567dae949f545235e2ee3f4522e164bfb78f1da87e444a014829f2e06a375d818f25c4bb8a9b29f9e816c373471792ff4867321c3af5fdb5a8c7d1c385461f78045c1e1dc4033b7d4f9019c1b1d0cfd9b2956e9bd6492a1209e48ea37b93cfbbd46f73594690c761b8a47517acc74ed83811f0b45171ba828820c35ba10ad578d3a4f54e5946df3d804f9c6742ccc6442b9ecfabac85cf201393f2d9c95b1f59f481540a30e711609f67d4272d639b1032cc0c6c15d9e0d8965fd60ad1515a047973a193c283cb93f7d07b1ebdc19361139c055ce01a979650c6e4abfffbdced547fc26edc8582c1d08af3d3b06a971615545bd837397eab692eba2be6c78ec0ceb0fc2d1e2f080c8789d1e429764a0afa536e9a0bb902e4251b39dbc143b61a85560523db3d3b3bf7618ac461e1e228b899065682134f750118e5b67eab500417307749b132f21630ab03e09ee267f6e0906c81d043a3a3f0bef252538384c121a06e38ee76ba2e894f5cea4da1d7e634df74ef3da4e17dfcea8a9af65cbe3fdc95560c28e8fd028832f9f826f0a10d6cc84a54f0c93b132238bac8f43fd7fa994c693bb45d1f1ad88b207fd9a1204261e1598f2ba102de07de109a4a4ced135a86c49640052bf3857df74d6a85f9077f23ec38bcf46c54917243aa97cab108efbff4274a5b6d6db2acaf432d679f5da2845c3711f6bacd75dc93b76c595675acbe3850979836c276c8debdd580f2000
+private theorem cover_join {M a b c : ℕ}
+    (lo : ∀ i, a < i → i ≤ b → i ∣ M) (hi : ∀ i, b < i → i ≤ c → i ∣ M) :
+    ∀ i, a < i → i ≤ c → i ∣ M := by
+  intro i hl hu
+  by_cases h : i ≤ b
+  · exact lo i hl h
+  · exact hi i (by omega) hu
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover0 : Covers modulus 0 1024 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 0 128 (by decide)) (cover_of_check modulus 128 128 (by decide))) (cover_join (cover_of_check modulus 256 128 (by decide)) (cover_of_check modulus 384 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 512 128 (by decide)) (cover_of_check modulus 640 128 (by decide))) (cover_join (cover_of_check modulus 768 128 (by decide)) (cover_of_check modulus 896 128 (by decide)))))
+private theorem cover_of_fin (M a n : ℕ) (h : ∀ d : Fin n, M % (a+d.val+1) = 0) :
+    ∀ i, a < i → i ≤ a+n → i ∣ M := by
+  intro i hl hu
+  have hd : i-a-1 < n := by omega
+  have he : a+(i-a-1)+1 = i := by omega
+  have hn := h ⟨i-a-1,hd⟩
+  change M % (a+(i-a-1)+1) = 0 at hn
+  exact Nat.dvd_of_mod_eq_zero (he ▸ hn)
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover1 : Covers modulus 1024 2048 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 1024 128 (by decide)) (cover_of_check modulus 1152 128 (by decide))) (cover_join (cover_of_check modulus 1280 128 (by decide)) (cover_of_check modulus 1408 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 1536 128 (by decide)) (cover_of_check modulus 1664 128 (by decide))) (cover_join (cover_of_check modulus 1792 128 (by decide)) (cover_of_check modulus 1920 128 (by decide)))))
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover2 : Covers modulus 2048 3072 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 2048 128 (by decide)) (cover_of_check modulus 2176 128 (by decide))) (cover_join (cover_of_check modulus 2304 128 (by decide)) (cover_of_check modulus 2432 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 2560 128 (by decide)) (cover_of_check modulus 2688 128 (by decide))) (cover_join (cover_of_check modulus 2816 128 (by decide)) (cover_of_check modulus 2944 128 (by decide)))))
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover3 : Covers modulus 3072 4096 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 3072 128 (by decide)) (cover_of_check modulus 3200 128 (by decide))) (cover_join (cover_of_check modulus 3328 128 (by decide)) (cover_of_check modulus 3456 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 3584 128 (by decide)) (cover_of_check modulus 3712 128 (by decide))) (cover_join (cover_of_check modulus 3840 128 (by decide)) (cover_of_check modulus 3968 128 (by decide)))))
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover4 : Covers modulus 4096 5120 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 4096 128 (by decide)) (cover_of_check modulus 4224 128 (by decide))) (cover_join (cover_of_check modulus 4352 128 (by decide)) (cover_of_check modulus 4480 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 4608 128 (by decide)) (cover_of_check modulus 4736 128 (by decide))) (cover_join (cover_of_check modulus 4864 128 (by decide)) (cover_of_check modulus 4992 128 (by decide)))))
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover5 : Covers modulus 5120 6144 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 5120 128 (by decide)) (cover_of_check modulus 5248 128 (by decide))) (cover_join (cover_of_check modulus 5376 128 (by decide)) (cover_of_check modulus 5504 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 5632 128 (by decide)) (cover_of_check modulus 5760 128 (by decide))) (cover_join (cover_of_check modulus 5888 128 (by decide)) (cover_of_check modulus 6016 128 (by decide)))))
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover6 : Covers modulus 6144 7168 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 6144 128 (by decide)) (cover_of_check modulus 6272 128 (by decide))) (cover_join (cover_of_check modulus 6400 128 (by decide)) (cover_of_check modulus 6528 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 6656 128 (by decide)) (cover_of_check modulus 6784 128 (by decide))) (cover_join (cover_of_check modulus 6912 128 (by decide)) (cover_of_check modulus 7040 128 (by decide)))))
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover7 : Covers modulus 7168 8192 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 7168 128 (by decide)) (cover_of_check modulus 7296 128 (by decide))) (cover_join (cover_of_check modulus 7424 128 (by decide)) (cover_of_check modulus 7552 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 7680 128 (by decide)) (cover_of_check modulus 7808 128 (by decide))) (cover_join (cover_of_check modulus 7936 128 (by decide)) (cover_of_check modulus 8064 128 (by decide)))))
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover8 : Covers modulus 8192 9216 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 8192 128 (by decide)) (cover_of_check modulus 8320 128 (by decide))) (cover_join (cover_of_check modulus 8448 128 (by decide)) (cover_of_check modulus 8576 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 8704 128 (by decide)) (cover_of_check modulus 8832 128 (by decide))) (cover_join (cover_of_check modulus 8960 128 (by decide)) (cover_of_check modulus 9088 128 (by decide)))))
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 4000000 in
-private theorem cover9 : Covers modulus 9216 10240 :=
-  (cover_join (cover_join (cover_join (cover_of_check modulus 9216 128 (by decide)) (cover_of_check modulus 9344 128 (by decide))) (cover_join (cover_of_check modulus 9472 128 (by decide)) (cover_of_check modulus 9600 128 (by decide)))) (cover_join (cover_join (cover_of_check modulus 9728 128 (by decide)) (cover_of_check modulus 9856 128 (by decide))) (cover_join (cover_of_check modulus 9984 128 (by decide)) (cover_of_check modulus 10112 128 (by decide)))))
-
-private theorem modulus_covers : Covers modulus 0 10240 :=
-  (cover_join (cover_join (cover_join (cover_join cover0 cover1) (cover_join cover2 cover3)) (cover_join (cover_join cover4 cover5) (cover_join cover6 cover7))) (cover_join cover8 cover9))
-
-private def checkPrime (q : ℕ) : Bool :=
-  if q ≤ 10240 then decide (Nat.Prime q) else decide (q ≤ 10240^2 ∧ q.Coprime modulus)
-
-private theorem prime_of_checkPrime (q : ℕ) (h : checkPrime q = true) : q.Prime := by
-  unfold checkPrime at h
+private theorem prime_of_check (M q : ℕ) (hM : ∀ i, 0 < i → i ≤ 10240 → i ∣ M)
+    (h : (if q ≤ 10240 then decide (Nat.Prime q)
+          else decide (q ≤ 10240^2 ∧ q.Coprime M)) = true) : q.Prime := by
   split at h
   · exact of_decide_eq_true h
   · rename_i hq
     obtain ⟨hs,hg⟩ := of_decide_eq_true h
-    exact prime_of_coprime (by omega : 1 < q) hs modulus_covers hg
+    exact prime_of_coprime (by omega : 1 < q) hs hM hg
 
 /-- Verified chains cover [a,stop) including the case where x equals a chain prime. -/
-private theorem chain_window (d stop : ℕ) (qs : List ℕ) (a : ℕ)
-    (hc : qs.foldr (fun q t (a : ℕ) => decide (checkPrime q = true ∧ d*q ≤ (d+1)*a) && t q)
+private theorem chain_window (M : ℕ) (hM : ∀ i, 0 < i → i ≤ 10240 → i ∣ M)
+    (d stop : ℕ) (qs : List ℕ) (a : ℕ)
+    (hc : qs.foldr (fun q t (a : ℕ) => ((if q ≤ 10240 then decide (Nat.Prime q) else decide (q ≤ 10240^2 ∧ q.Coprime M)) && decide (d*q ≤ (d+1)*a)) && t q)
       (fun a => decide (stop ≤ a)) a = true)
     (x : ℝ) (ha : (a:ℝ) ≤ x) (hs : x < (stop:ℝ)) :
     ∃ q : ℕ, q.Prime ∧ x < q ∧ (d:ℝ)*q ≤ ((d:ℝ)+1)*x := by
@@ -618,7 +550,7 @@ private theorem chain_window (d stop : ℕ) (qs : List ℕ) (a : ℕ)
     simp only [List.foldr_cons, Bool.and_eq_true, decide_eq_true_eq] at hc
     by_cases hit : x < (q:ℝ)
     · have hq : (d:ℝ)*q ≤ ((d:ℝ)+1)*a := by exact_mod_cast hc.1.2
-      exact ⟨q,prime_of_checkPrime q hc.1.1,hit,hq.trans (mul_le_mul_of_nonneg_left ha (by positivity))⟩
+      exact ⟨q,prime_of_check M q hM hc.1.1,hit,hq.trans (mul_le_mul_of_nonneg_left ha (by positivity))⟩
     · exact ih q hc.2 (le_of_not_gt hit)
 
 private theorem chain_to_log (x : ℝ) (d : ℕ) (hd : 0 < d) (hx : 1 < x)
@@ -637,8 +569,8 @@ private theorem chain_to_log (x : ℝ) (d : ℕ) (hd : 0 < d) (hx : 1 < x)
   obtain ⟨q,hq,hlow,hu⟩ := h
   refine ⟨q,hq,hlow,?_⟩
   calc (q:ℝ) ≤ (((d:ℝ)+1)*x)/d := (le_div_iff₀ dr).2 (by linarith only [hu])
-       _ = x*(1+1/(d:ℝ)) := by field_simp; ring
-       _ ≤ _ := mul_le_mul_of_nonneg_left (add_le_add_left hr 1) hp.le
+       _ = x*(1+1/(d:ℝ)) := by field_simp
+       _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith only [hr]) hp.le
 
 
 set_option maxRecDepth 65536 in
@@ -647,11 +579,33 @@ private theorem coarse_window (lo : H1) (hi : H2) (x : ℝ) (hx : 27 < x) :
     ∃ q : ℕ, q.Prime ∧ x < q ∧ (q:ℝ) ≤ x*(1+2/Real.log x) := by
   by_cases tail : 100000000 < x
   · exact tail_window lo hi x tail
+  let M : ℕ := 0x2eaed76ca0c23b0be2d8fa6db1d530fe4dc257b1c0c926050d87583d0bdad3ea0169ae86ba3302bdc56e984c004f1c59f6cf6e16e8c405d4157272afd774dc967f4edb8b8563ec2af77b2c9b17c19bf3e0cf014c0b160cd718c7ea80e722053fe9536f48d8a22c1e11e165cc3a7ae2188a51433c46925454353fec601ab12fdc3f47992b16c287a1805abe7f895599635b596f76983435aea3f70ac198ef0d0f5e02d40b8923f4e35222fcbab0cd7d7faacf6164cc7387e5eeda778c926a72cf380b8c7d73a778024f0ce943359fa4c9967a2a76982d68c0772d71504da14db56eeb32d133ad9b56fb8a0f33f52c095c11e77b8d0d0fc3df8af2d32d794db241663b86866f502088ea9cf243404c093f4719c3c0dd95891a9005128f6fb5df206ddb2bb1d7250a6122ae54a52b53f00029f5e6fdffdf94adb15be306eab78af79965111e45fd911b142cc51559ab42ea0b2a80b65be4809cdfd815203a680e8921729be088e65ced5af81be3d05b309b71987d96c022ffac9f058e135abf6b626a07c9ef1ea5e8abb63d88c6ab9f0235ceecf6d74f414c2ff45d0294fc7d71474687cb45e6c557d426842ef73dcedd343aca5e41a8286c14c1715a49b1ad5052f915c9c6e2aa5d6618aac6bbdaa684f9d34591554e809a9cb7ea0c35869857a023f664dba31eaaeda8e04cddc607a076185d45fbf678a641b345e77b0db444d73893bb30087feb19aca8acc68abe31aaceb69656b6af26bff2172afbc120867f9b13c943cc1557d5bc574cf468d67aed24c5b9677ce85695a13fbcd814b46664fb29ac47653e66097ba494501cd34a68a82fad051ffbd66e61e56a339d1612c93f39cbd19c8e3f4691c7df1cd05a7e2b3ac7b1c979f6be675d69161a5cbc07a9af7a964559e5e90a9cb9852cb98c6461bce5d82b4f898b4886864ab184fda941d662725445953db491bdfa56aa06c123ba1ada39175f3917c0c1a97a464f267ce8b9a83bac084bf6fc18fddefc6e9c68afef8db77974d5872ff11ec742d1b4a2598e986e81aabd57b3a2061f210bb754af0fcc5374fd6f63ceb1982fd588e20f8e05a61e55a718e92bf9b0762329cb2064d6fc5deb1042b1db4c8c8d949c3b966fc32ee50a569f4bf5707db3ed98e34d3a72e8b786552687adb407d3601ede4bd30c2d9d819a8ec91e7d740f5f41cc294ef040d4cbf2a44b97c49b7b1c2ca807405dc1541c52cf7e270f79cb39a24607a6f66aab7936ceaac917ab0546dc8da71c86fb81228eb8e69148c193ea40167f75f3bacf76484eb762d42eec0c6ebaba745d618deb6b818824c913d6b4d1756c2fa472922be27066b251e642070eec9f835459ff1f85fd5ccbc5d9e77c6655c6ff2f716bff6d01853304f615bb9b2f2a1392541c1aad978a7b7e6b60b639bd47385137a51094662e7f362ba3a06ff563e72060348ca9317cc7f8a9766fc002ed781824b73731ada045dff5d15ce540048d2c4526ed21120f876935e2d849e363efb230133041724cea0bef1a510588859bc2aefefce18da687a13fa8c7211e987444df0a80fa9d29211df63749200dcf64ce5b1738122cd0181b747d213bbfdaf51c8b6d44cb61e733c0e05fddc0228a91982bc0395f954ac97b65c2277256e0b41edc2a6d3b2b2a19606e085b31a82055dcfd1f018fca6cc8d09313e800ed70e085563c34fabc0d5ee7b805525fe3dd6e5ad4bbe2ace8ca774a7e790d45a8a202ac2055d9cc23c30645d32053bc79dd07a8faf0ab4e0db9b950ee3a0cc7f9b56d95744ebcdf6a7fe35084b79ee67250e2a291272e7be06a9d963b64a0ddd0ff87da30bc524539a9550f9456ade34521c53ff729129c1f93567dae949f545235e2ee3f4522e164bfb78f1da87e444a014829f2e06a375d818f25c4bb8a9b29f9e816c373471792ff4867321c3af5fdb5a8c7d1c385461f78045c1e1dc4033b7d4f9019c1b1d0cfd9b2956e9bd6492a1209e48ea37b93cfbbd46f73594690c761b8a47517acc74ed83811f0b45171ba828820c35ba10ad578d3a4f54e5946df3d804f9c6742ccc6442b9ecfabac85cf201393f2d9c95b1f59f481540a30e711609f67d4272d639b1032cc0c6c15d9e0d8965fd60ad1515a047973a193c283cb93f7d07b1ebdc19361139c055ce01a979650c6e4abfffbdced547fc26edc8582c1d08af3d3b06a971615545bd837397eab692eba2be6c78ec0ceb0fc2d1e2f080c8789d1e429764a0afa536e9a0bb902e4251b39dbc143b61a85560523db3d3b3bf7618ac461e1e228b899065682134f750118e5b67eab500417307749b132f21630ab03e09ee267f6e0906c81d043a3a3f0bef252538384c121a06e38ee76ba2e894f5cea4da1d7e634df74ef3da4e17dfcea8a9af65cbe3fdc95560c28e8fd028832f9f826f0a10d6cc84a54f0c93b132238bac8f43fd7fa994c693bb45d1f1ad88b207fd9a1204261e1598f2ba102de07de109a4a4ced135a86c49640052bf3857df74d6a85f9077f23ec38bcf46c54917243aa97cab108efbff4274a5b6d6db2acaf432d679f5da2845c3711f6bacd75dc93b76c595675acbe3850979836c276c8debdd580f2000
+  have c0 : ∀ i, 0 < i → i ≤ 1024 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 0 128 (by dsimp only [M]; decide)) (cover_of_fin M 128 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 256 128 (by dsimp only [M]; decide)) (cover_of_fin M 384 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 512 128 (by dsimp only [M]; decide)) (cover_of_fin M 640 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 768 128 (by dsimp only [M]; decide)) (cover_of_fin M 896 128 (by dsimp only [M]; decide)))))
+  have c1 : ∀ i, 1024 < i → i ≤ 2048 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 1024 128 (by dsimp only [M]; decide)) (cover_of_fin M 1152 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 1280 128 (by dsimp only [M]; decide)) (cover_of_fin M 1408 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 1536 128 (by dsimp only [M]; decide)) (cover_of_fin M 1664 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 1792 128 (by dsimp only [M]; decide)) (cover_of_fin M 1920 128 (by dsimp only [M]; decide)))))
+  have c2 : ∀ i, 2048 < i → i ≤ 3072 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 2048 128 (by dsimp only [M]; decide)) (cover_of_fin M 2176 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 2304 128 (by dsimp only [M]; decide)) (cover_of_fin M 2432 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 2560 128 (by dsimp only [M]; decide)) (cover_of_fin M 2688 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 2816 128 (by dsimp only [M]; decide)) (cover_of_fin M 2944 128 (by dsimp only [M]; decide)))))
+  have c3 : ∀ i, 3072 < i → i ≤ 4096 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 3072 128 (by dsimp only [M]; decide)) (cover_of_fin M 3200 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 3328 128 (by dsimp only [M]; decide)) (cover_of_fin M 3456 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 3584 128 (by dsimp only [M]; decide)) (cover_of_fin M 3712 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 3840 128 (by dsimp only [M]; decide)) (cover_of_fin M 3968 128 (by dsimp only [M]; decide)))))
+  have c4 : ∀ i, 4096 < i → i ≤ 5120 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 4096 128 (by dsimp only [M]; decide)) (cover_of_fin M 4224 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 4352 128 (by dsimp only [M]; decide)) (cover_of_fin M 4480 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 4608 128 (by dsimp only [M]; decide)) (cover_of_fin M 4736 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 4864 128 (by dsimp only [M]; decide)) (cover_of_fin M 4992 128 (by dsimp only [M]; decide)))))
+  have c5 : ∀ i, 5120 < i → i ≤ 6144 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 5120 128 (by dsimp only [M]; decide)) (cover_of_fin M 5248 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 5376 128 (by dsimp only [M]; decide)) (cover_of_fin M 5504 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 5632 128 (by dsimp only [M]; decide)) (cover_of_fin M 5760 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 5888 128 (by dsimp only [M]; decide)) (cover_of_fin M 6016 128 (by dsimp only [M]; decide)))))
+  have c6 : ∀ i, 6144 < i → i ≤ 7168 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 6144 128 (by dsimp only [M]; decide)) (cover_of_fin M 6272 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 6400 128 (by dsimp only [M]; decide)) (cover_of_fin M 6528 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 6656 128 (by dsimp only [M]; decide)) (cover_of_fin M 6784 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 6912 128 (by dsimp only [M]; decide)) (cover_of_fin M 7040 128 (by dsimp only [M]; decide)))))
+  have c7 : ∀ i, 7168 < i → i ≤ 8192 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 7168 128 (by dsimp only [M]; decide)) (cover_of_fin M 7296 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 7424 128 (by dsimp only [M]; decide)) (cover_of_fin M 7552 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 7680 128 (by dsimp only [M]; decide)) (cover_of_fin M 7808 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 7936 128 (by dsimp only [M]; decide)) (cover_of_fin M 8064 128 (by dsimp only [M]; decide)))))
+  have c8 : ∀ i, 8192 < i → i ≤ 9216 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 8192 128 (by dsimp only [M]; decide)) (cover_of_fin M 8320 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 8448 128 (by dsimp only [M]; decide)) (cover_of_fin M 8576 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 8704 128 (by dsimp only [M]; decide)) (cover_of_fin M 8832 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 8960 128 (by dsimp only [M]; decide)) (cover_of_fin M 9088 128 (by dsimp only [M]; decide)))))
+  have c9 : ∀ i, 9216 < i → i ≤ 10240 → i ∣ M :=
+    (cover_join (cover_join (cover_join (cover_of_fin M 9216 128 (by dsimp only [M]; decide)) (cover_of_fin M 9344 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 9472 128 (by dsimp only [M]; decide)) (cover_of_fin M 9600 128 (by dsimp only [M]; decide)))) (cover_join (cover_join (cover_of_fin M 9728 128 (by dsimp only [M]; decide)) (cover_of_fin M 9856 128 (by dsimp only [M]; decide))) (cover_join (cover_of_fin M 9984 128 (by dsimp only [M]; decide)) (cover_of_fin M 10112 128 (by dsimp only [M]; decide)))))
+  have cover : ∀ i, 0 < i → i ≤ 10240 → i ∣ M := (cover_join (cover_join (cover_join (cover_join c0 c1) (cover_join c2 c3)) (cover_join (cover_join c4 c5) (cover_join c6 c7))) (cover_join c8 c9))
   by_cases small : x < 256
   · apply chain_to_log x 4 (by decide) (by linarith) (by norm_num; linarith)
-    exact chain_window 4 256 [31, 37, 43, 53, 61, 73, 89, 109, 131, 163, 199, 241, 293] 27 (by decide) x hx.le (by exact_mod_cast small)
+    exact chain_window M cover 4 256 [31, 37, 43, 53, 61, 73, 89, 109, 131, 163, 199, 241, 293] 27 (by dsimp only [M]; decide) x hx.le (by exact_mod_cast small)
   · apply chain_to_log x 14 (by decide) (by linarith) (by norm_num; linarith)
-    exact chain_window 14 100000001 [271, 283, 293, 313, 331, 353, 373, 397, 421, 449, 479, 509, 541, 577, 617, 661, 701, 751, 797, 853, 911, 971, 1039, 1109, 1187, 1259, 1327, 1409, 1499, 1601, 1709, 1831, 1951, 2089, 2237, 2393, 2557, 2731, 2917, 3121, 3343, 3581, 3833, 4099, 4391, 4703, 5023, 5381, 5749, 6151, 6581, 7043, 7541, 8069, 8641, 9257, 9907, 10613, 11369, 12163, 13009, 13933, 14923, 15973, 17107, 18313, 19609, 21001, 22501, 24107, 25819, 27653, 29611, 31723, 33967, 36389, 38977, 41761, 44741, 47933, 51349, 55009, 58937, 63131, 67631, 72461, 77621, 83137, 89071, 95429, 102241, 109541, 117361, 125743, 134707, 144323, 154621, 165653, 177481, 190147, 203713, 218249, 233837, 250501, 268343, 287503, 308027, 330019, 353567, 378821, 405871, 434857, 465917, 499189, 534841, 573031, 613957, 657809, 704783, 755107, 809041, 866819, 928703, 995023, 1066067, 1142201, 1223777, 1311181, 1404833, 1505177, 1612679, 1727851, 1851259, 1983491, 2125163, 2276957, 2439571, 2613817, 2800513, 3000541, 3214837, 3444449, 3690473, 3954077, 4236461, 4539013, 4863223, 5210591, 5582771, 5981539, 6408791, 6866551, 7357003, 7882489, 8445523, 9048773, 9695099, 10387603, 11129537, 11924503, 12776251, 13688819, 14666579, 15714191, 16836629, 18039233, 19327747, 20708297, 22187461, 23772277, 25470257, 27289553, 29238787, 31327229, 33564877, 35962309, 38531029, 41283241, 44232043, 47391439, 50776519, 54403409, 58289339, 62452861, 66913747, 71693263, 76814191, 82300903, 88179467, 94477991, 101226401] 256 (by decide) x (by norm_num; linarith) (by norm_num; linarith)
+    exact chain_window M cover 14 100000001 [271, 283, 293, 313, 331, 353, 373, 397, 421, 449, 479, 509, 541, 577, 617, 661, 701, 751, 797, 853, 911, 971, 1039, 1109, 1187, 1259, 1327, 1409, 1499, 1601, 1709, 1831, 1951, 2089, 2237, 2393, 2557, 2731, 2917, 3121, 3343, 3581, 3833, 4099, 4391, 4703, 5023, 5381, 5749, 6151, 6581, 7043, 7541, 8069, 8641, 9257, 9907, 10613, 11369, 12163, 13009, 13933, 14923, 15973, 17107, 18313, 19609, 21001, 22501, 24107, 25819, 27653, 29611, 31723, 33967, 36389, 38977, 41761, 44741, 47933, 51349, 55009, 58937, 63131, 67631, 72461, 77621, 83137, 89071, 95429, 102241, 109541, 117361, 125743, 134707, 144323, 154621, 165653, 177481, 190147, 203713, 218249, 233837, 250501, 268343, 287503, 308027, 330019, 353567, 378821, 405871, 434857, 465917, 499189, 534841, 573031, 613957, 657809, 704783, 755107, 809041, 866819, 928703, 995023, 1066067, 1142201, 1223777, 1311181, 1404833, 1505177, 1612679, 1727851, 1851259, 1983491, 2125163, 2276957, 2439571, 2613817, 2800513, 3000541, 3214837, 3444449, 3690473, 3954077, 4236461, 4539013, 4863223, 5210591, 5582771, 5981539, 6408791, 6866551, 7357003, 7882489, 8445523, 9048773, 9695099, 10387603, 11129537, 11924503, 12776251, 13688819, 14666579, 15714191, 16836629, 18039233, 19327747, 20708297, 22187461, 23772277, 25470257, 27289553, 29238787, 31327229, 33564877, 35962309, 38531029, 41283241, 44232043, 47391439, 50776519, 54403409, 58289339, 62452861, 66913747, 71693263, 76814191, 82300903, 88179467, 94477991, 101226401] 256 (by dsimp only [M]; decide) x (by norm_num; linarith) (by norm_num; linarith)
 
 
 private theorem decimal_prime_on_tail (K p m B : ℕ) (hKm : K ≤ m) (hp : 2 ≤ p)
