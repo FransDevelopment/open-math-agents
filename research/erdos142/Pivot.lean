@@ -14,7 +14,10 @@ theorem holes_append (f : Nat → Bool) (a m n : Nat) :
     holes f a (m+n) = holes f a m + holes f (a+m) n := by
   induction n with
   | zero => simp [holes]
-  | succ n ih => simp only [Nat.add_succ, holes, ih, Nat.add_assoc]
+  | succ n ih =>
+    change holes f a (m+n) + (if f (a+(m+n)) then 1 else 0) =
+      holes f a m + (holes f (a+m) n + (if f ((a+m)+n) then 1 else 0))
+    rw [ih, Nat.add_assoc a m n, Nat.add_assoc]
 
 private theorem hole_in_block {f : Nat → Bool} {a i n : Nat}
     (hi : i < n) (hf : f (a+i) = true) : 1 ≤ holes f a n := by
