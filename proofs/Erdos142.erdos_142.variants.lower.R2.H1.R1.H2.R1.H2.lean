@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1
 
+/-! Summability by eventual comparison with a scaled inverse square. -/
+
 open Filter Real
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1.H2 := by
@@ -16,4 +18,6 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1.H2
     _ ≤ exp (-(2 * log ((j : ℝ) * log 4))) := by
       apply exp_le_exp.mpr
       nlinarith [mul_le_mul_of_nonneg_right hb (log_pos hj).le]
-    _ = _ := by rw [exp_neg, ← log_pow _ 2, exp_log (by positivity)]; simp [mul_pow, div_eq_mul_inv]
+    _ = _ := by
+      rw [exp_neg, two_mul, exp_add, exp_log (zero_lt_one.trans hj), ← sq, mul_pow]
+      simp [div_eq_mul_inv] <;> ring
