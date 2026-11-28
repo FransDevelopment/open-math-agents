@@ -20,7 +20,7 @@ theorem linear_comm {A : Type*} [Ring A] [Algebra ℂ A] (q p : A) (a b c d : �
     (a • q+b • p)*(c • q+d • p)-(c • q+d • p)*(a • q+b • p) =
       (a*d-b*c) • (q*p-p*q) := by
   simp only [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.mul_smul_comm,
-    smul_smul, sub_smul, smul_sub]
+    sub_smul, smul_sub]
   module
 
 /-- Initial-cut commutator determinant. w and v are the pulled-back w(R-t)
@@ -33,7 +33,7 @@ theorem determinant_rate (a D ω v' : ℝ) (hD : D ≠ 0) (hω : ω ≠ 0)
   have hcoeff : (-a/D)*((-a*cs 0+w 0*0) - ((v'/ω)*sn 0+(v 0/ω)*ω)) = 2*a^2/D := by
     rw [hw0, hv0, hc0, hs0]
     field_simp
-    <;> ring
+    ring
   rw [← hcoeff]
   exact (((hw.mul hc).sub ((hv.div_const ω).mul hs)).const_mul (-a/D))
 
@@ -56,7 +56,7 @@ theorem normalized_rate (R ω j m : ℝ) (hR : R ≠ 0) (hj : j ≠ 0) (hω : ω
       ((1+2*R*m)^2 + 4*R^2*((-ω*j)^2/(2*(2*R^2*j^2)*ω))) =
       4*ω^2*((1+2*R*m)^2+ω) := by
   field_simp
-  <;> ring
+  ring
 
 theorem displaced_rate_pos (R ω m : ℝ) (hω : 0 < ω) :
     0 < 4*ω^2*((1+2*R*m)^2+ω) := by positivity
@@ -88,16 +88,16 @@ theorem cutoff_rate {ι : Type*} (s : Finset ι) (R u : ℝ) (ω j : ι → ℝ)
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun i hi => ?_)
     field_simp [hR, hj i hi]
-    <;> ring
   have h2 : 4*R^2*(∑ i ∈ s, (-ω i*j i)^2/(2*(2*R^2*(j i)^2)*ω i)) =
       ∑ i ∈ s, ω i := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun i hi => ?_)
     field_simp [hR, hj i hi, hω i hi]
-    <;> ring
+    ring
   rw [h2, mul_assoc 4, h1]
 
-open MeasureTheory intervalIntegral
+open intervalIntegral
+open MeasureTheory (volume)
 
 private theorem ordered_inner (Γ u : ℝ) :
     (∫ v in (0:ℝ)..u, Γ*(v-u)) = (-Γ/2)*u^2 := by
@@ -110,7 +110,7 @@ private theorem ordered_outer (Γ t : ℝ) :
     (∫ u in (0:ℝ)..t, (-Γ/2)*u^2) = -Γ*t^3/6 := by
   rw [integral_const_mul, integral_pow]
   norm_num
-  <;> ring
+  ring
 
 /-- Imaginary coefficient of the ordered second Dyson term minus the ordinary
 exponential's second term for the linear commutator expectation Γ(v-u). -/
@@ -182,8 +182,8 @@ theorem joint_taylor_comm {A : Type*} [Ring A] [Algebra ℂ A] (h₀ h₁ : A) (
   calc
     _ = ((-2*u) • h₀+(-u^2) • h₁)*((-2*v) • h₀+(-v^2) • h₁) -
         ((-2*v) • h₀+(-v^2) • h₁)*((-2*u) • h₀+(-u^2) • h₁) := by
-      unfold jointTaylor
-      noncomm_ring
+      have shift (a b : A) : (1+a)*(1+b)-(1+b)*(1+a)=a*b-b*a := by noncomm_ring
+      exact shift _ _
     _ = _ := by
       rw [linear_comm]
       congr 1
@@ -202,15 +202,18 @@ private theorem joint_inner (u : ℝ) :
       rw [integral_sub (ha.intervalIntegrable _ _) (hb.intervalIntegrable _ _),
         integral_const_mul, integral_const_mul, integral_pow, integral_id]
       norm_num
-      <;> ring
+      ring
 
 theorem joint_dyson_quintic (Γ R t : ℝ) :
     (-1/2:ℝ)*(Γ/(2*R^2))*(∫ u in (0:ℝ)..t, ∫ v in (0:ℝ)..u, u*v*(v-u))
       = Γ*t^5/(120*R^2) := by
   simp_rw [joint_inner]
   rw [integral_const_mul, integral_pow]
-  norm_num
-  <;> ring
+  by_cases hR : R = 0
+  · simp [hR]
+  · norm_num
+    field_simp
+    ring
 
 end CapGenerator
 

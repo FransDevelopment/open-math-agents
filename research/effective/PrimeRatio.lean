@@ -13,7 +13,8 @@ private theorem log_small {x : ℝ} (hx : 7713133853 ≤ x) :
   have h80 : 80000 ≤ Real.sqrt x := by nlinarith [Real.sqrt_nonneg x]
   have hten : Real.log 10000 < 10 := by
     rw [show (10000:ℝ) = 10^4 by norm_num, Real.log_pow, Real.log_ten_eq]
-    linarith [Real.log_two_lt_d9,Real.log_five_lt_d9]
+    change 4 * (Real.log 2 + Real.log 5) < 10
+    linarith [Real.log_two_lt_d9, Real.log_five_lt_d9]
   have ht := Real.log_le_sub_one_of_pos (div_pos hs (by norm_num : (0:ℝ) < 10000))
   rw [Real.log_div hs.ne' (by norm_num),Real.log_sqrt hpos.le] at ht
   exact ⟨by linarith, h80⟩

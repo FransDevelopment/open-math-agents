@@ -21,6 +21,14 @@ Denote this derivative by Γ. At fixed mode cutoff the antisymmetry and smoothne
 
 For the original A=1, B=0 wave, m=ωJ₁(ωR). Positivity gives a nonzero commutator for all sufficiently small positive cut times. In instantaneous oscillator variables [Hosc,Q]=−iP, where Hosc=(P²+ω²Q²)/2. E₀ is a position polynomial, so its initial position commutator vanishes. Furthermore the previously derived pair E₀+J′₀=1 has zero commutator with every later charge. This cancellation illustrates why conclusions about ordering depend on which generator terms have been included. The split into instantaneous oscillator coordinates and solution labels is time dependent. The embedding correction and terminal phase in (3.53b) must be evaluated in that same chart before a comparison with its full generator. [Joint convention](https://arxiv.org/html/2611.34924v1#S3.E15)
 
+## Time ordering after the initial joint cancellation
+
+In the same endpoint convention the pair P(t)=E(t)+J′(t)=1−2η(t) has P(0)=1. The null constraint gives h(t)=η′(t)=(1−E(t))/(2b(t)). Set h₀=h(0), h₁=h′(0). Differentiating the scalar radius factor contributes a multiple of 1−E(0) to h₁, which commutes with h₀. Consequently [h₀,h₁]=[E(0),E′(0)]/(4R²). The smooth finite-mode Taylor expansion gives P(s)=1−2s h₀−s² h₁+O(s³) on the Gaussian polynomial domain. Its commutator with P(v) starts with 2uv(v−u)[h₀,h₁]; the scalar constant commutes with the entire remainder. For 0≤v≤u≤t the imaginary commutator expectation is therefore Γuv(v−u)/(2R²)+O(t⁴). Integrating the second-order difference gives
+
+    ⟨ordered second term − ordinary exponential second term⟩ = +iΓt⁵/(120R²) + O(t⁶).
+
+Thus inclusion of the particular joint-rate pair shifts the first time-ordering correction from cubic to quintic in this test. Each expansion holds at fixed finite cutoff; the remainder may depend on that cutoff. Including an endpoint phase in the canonical potential shifts the Hamiltonian as well. This pair is the specific geometric bookkeeping convention described above. Identifying the full Hc requires all three terms of (3.53b).
+
 For N independent Dirichlet modes in their product vacuum, optionally with the same fixed first-mode displacement, the CCR coefficients and connected variances add. The finite-cutoff slope is
 
     4 (Σⱼ ωⱼ²) [(1+2Rm)²+Σⱼ ωⱼ] .

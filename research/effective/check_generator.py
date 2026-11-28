@@ -36,3 +36,28 @@ scaled = 4*np.sum(frequencies**2)*(1+frequencies.sum())/n**5
 limit = 2*np.pi**3/(3*R**3)
 print(f"N={n}, scaled derivative={scaled:.9f}, limiting coefficient={limit:.9f}")
 assert abs(scaled/limit-1) < .001
+
+# Integrate the joint-rate contribution directly. Work with P-I since the scalar
+# commutes, then take vacuum matrix elements in the same eight-state basis.
+nodes, weights = np.polynomial.legendre.leggauss(6)
+nodes, weights = (nodes+1)/2, weights/2
+def joint_minus_identity(t, amplitude):
+    return t*sum(w*(charge(t*x, amplitude)-unit)/(R-t*x) for x,w in zip(nodes,weights))
+
+def ordered_joint_scaled(t, amplitude):
+    value = 0.
+    for z, wz in zip(nodes,weights):
+        u = z*t
+        Pu = joint_minus_identity(u, amplitude)
+        for y, wy in zip(nodes,weights):
+            Pv = joint_minus_identity(y*u, amplitude)
+            value -= wz*wy*t*u*((Pu@Pv-Pv@Pu)[0,0]/1j).real/2
+    return value/t**5
+
+for amplitude in (0., 1.):
+    m = omega*j1(omega*R)*amplitude
+    target = 4*omega**2*((1+2*R*m)**2+omega)/(120*R**2)
+    a1, a2 = ordered_joint_scaled(2e-4, amplitude), ordered_joint_scaled(1e-4, amplitude)
+    estimate = 2*a2 - a1
+    print(f"A={amplitude:g} joint quintic={target:.9f} extrapolated={estimate:.9f}")
+    assert abs(estimate/target-1) < 1e-5
