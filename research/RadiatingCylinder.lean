@@ -93,7 +93,7 @@ theorem time_error (ω : ℕ → ℝ≥0) (t : ℝ) (ht : |t| ≤ 1/2) (c : Fock
     have he : 0 ≤ level ω n ∧ level ω n < 2 :=
       energy_bounds (NNReal.coe_nonneg _)
     have hz : ‖(((-t*level ω n : ℝ) : ℂ)*Complex.I)‖ = |t| * level ω n := by
-      simp [norm_mul, abs_mul, abs_of_nonneg he.1]
+      simp [abs_of_nonneg he.1]
     have small : |t| * level ω n ≤ 1 := by
       calc
         _ ≤ |t| * 2 := mul_le_mul_of_nonneg_left he.2.le (abs_nonneg _)
@@ -204,6 +204,34 @@ def rimFlux (r ψT ψr speed : ℝ) : ℝ :=
 theorem null_flux (r ψT ψr : ℝ) : rimFlux r ψT ψr (-1) = -r*(ψT-ψr)^2 := by
   unfold rimFlux
   ring
+
+/-- The exact classical time advance on the chosen frequency-four mode.
+Evaluate pointwise on r ≤ R−t and take the trace at r=R−t. The time here
+is the auxiliary coordinate T, not the wall's proper time. -/
+def fieldAt (q v t : ℝ) := q*Real.cos (4*t) + (v/4)*Real.sin (4*t)
+def velocityAt (q v t : ℝ) := -4*q*Real.sin (4*t) + v*Real.cos (4*t)
+
+theorem classical_advance (q v s t : ℝ) :
+    fieldAt (fieldAt q v t) (velocityAt q v t) s = fieldAt q v (t+s) ∧
+    velocityAt (fieldAt q v t) (velocityAt q v t) s = velocityAt q v (t+s) := by
+  simp only [fieldAt, velocityAt, mul_add, Real.cos_add, Real.sin_add]
+  constructor <;> ring
+
+/-- Accounting for the characteristic trace integrates the decrease of γ.
+The derivative hypothesis is the two Einstein constraints along the moving
+rim; this is an auxiliary energy balance and makes no assertion about a
+quantum state norm. -/
+theorem null_history_balance (R t : ℝ) (γ p q : ℝ → ℝ)
+    (hγ : ∀ s ∈ Set.uIcc 0 t,
+      HasDerivAt γ (rimFlux (R-s) (p s) (q s) (-1)) s)
+    (hint : IntervalIntegrable (fun s => (R-s)*(p s-q s)^2) volume 0 t) :
+    γ t + (∫ s in (0 : ℝ)..t, (R-s)*(p s-q s)^2) = γ 0 := by
+  have h : ∀ s ∈ Set.uIcc 0 t, HasDerivAt γ (-((R-s)*(p s-q s)^2)) s := by
+    intro s hs
+    simpa only [null_flux, neg_mul] using hγ s hs
+  have eqn := intervalIntegral.integral_eq_sub_of_hasDerivAt h hint.neg
+  rw [intervalIntegral.integral_neg] at eqn
+  linarith
 
 theorem wall_vs_null {r slope : ℝ} (hr : 0 < r) (hs : slope ≠ 0) :
     rimFlux r 0 slope 0 = 0 ∧ rimFlux r 0 slope (-1) < 0 := by
