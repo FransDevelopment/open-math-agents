@@ -138,7 +138,7 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
       p * (∏ t ∈ n.primeFactors, d t) = n := by
   classical
   rw [Nat.squarefree_iff_factorization_le_one hn] at hs
-  push_neg at hs
+  push Not at hs
   obtain ⟨r, hr⟩ := hs
   have hrmem : r ∈ n.primeFactors := by
     change r ∈ n.factorization.support
@@ -223,7 +223,7 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
       apply hp_cases (fun t => if t=p then P*p^a else p*P^c)
       · simpa [ha, hc, hPp, Nat.add_assoc] using h1
       · simpa [ha, hc, hPp, Nat.add_assoc] using h2
-      · simpa [ha, hc, hPp, Nat.add_assoc] using h3
+      · simp
       · simpa [ha, hc, hPp, Nat.add_assoc] using h4'
     · by_cases hrP : r = P
       · obtain ⟨a, ha⟩ : ∃ a, n.factorization p = a+1 := ⟨n.factorization p-1, by omega⟩
@@ -233,7 +233,7 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
         apply hp_cases (fun t => if t=p then P*p^a else P^(c+1))
         · simpa [ha, hc, hPp, Nat.add_assoc] using h1
         · simpa [ha, hc, hPp, Nat.add_assoc] using h2
-        · simpa [ha, hc, hPp, Nat.add_assoc] using h3
+        · simp
         · simpa [ha, hc, hPp, Nat.add_assoc] using h4'
       · have h3r : 3 ≤ r := by omega
         obtain ⟨a, ha⟩ : ∃ a, n.factorization p = a+1 := ⟨n.factorization p-1, by omega⟩
@@ -255,7 +255,7 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
           · simpa [f, ha, Nat.add_assoc] using h1
           · simpa [f, hrp, hb', Nat.add_assoc] using h2
           · simpa [f, hPp, Ne.symm hrP, hc, Nat.add_assoc] using h3
-        · simpa [f] using h4'
+        · simp [f]
         · simpa [f, hpP, Ne.symm hrp, hrp, hrP, hPp, Ne.symm hrP, ha, hb', hc, Nat.mul_assoc] using h5
 
 
@@ -571,7 +571,7 @@ theorem no_candidate_four : ¬ ∃ m : ℕ, Candidate 4 m := by
 the prescribed divisor count before the fresh prime is chosen. -/
 def H1 : Prop := ∀ n : ℕ, 0 < n → ¬ Squarefree n → n ≠ 4 →
   ∃ p m B : ℕ, p.Prime ∧ n=p*m ∧ 3 ≤ m ∧ p ≤ m ∧ 0 < B ∧
-    n ∣ B ∧ B.divisors.card=m ∧ B≤(2*p)^m ∧
+    n ∣ B ∧ B.divisors.card=m ∧ B≤(2*p)^m ∧ (∀ t ∈ n.primeFactors, p ≤ t) ∧
     ∀ q : ℕ, q.Prime → m < q → B.Coprime q
 
 theorem baseline_checked : H1 := by
@@ -599,9 +599,35 @@ theorem baseline_checked : H1 := by
   have hB : 0 < B := Finset.prod_pos (fun t ht => pow_pos (Nat.prime_of_mem_primeFactors ht).pos _)
   have hsmall : B ≤ (2*p)^m := assigned_base_bound_finset _ p d hprime.pos hp hdpos
     (fun t ht => (hext t ht).2.trans hPdp)
-  refine ⟨p,m,B,hprime,hnpm.symm,hm3,hpm,hB,hdiv,hcard,hsmall,?_⟩
+  refine ⟨p,m,B,hprime,hnpm.symm,hm3,hpm,hB,hdiv,hcard,hsmall,(fun t ht => (hext t ht).1),?_⟩
   intro q hq hbig
   exact fresh_coprime n q d hq (fun t ht => lt_of_le_of_lt ((hext t ht).2.trans hPm) hbig)
+
+/-- Unconditional infinite part of Schoenfield's conjecture: every eligible
+index divisible by 2 or 3 admits a witness using Bertrand alone. -/
+theorem small_prime_families (n : ℕ) (hn : 0 < n) (hs : ¬ Squarefree n)
+    (h4 : n ≠ 4) (h23 : 2 ∣ n ∨ 3 ∣ n) : ∃ W, Candidate n W := by
+  obtain ⟨p,m,B,hp,hnpm,hm3,hpm,hB,hdiv,hcard,hsize,hmin,hfresh⟩ :=
+    baseline_checked n hn hs h4
+  have hlo := hp.two_le
+  have hPS : p=2 ∨ p=3 := by
+    rcases h23 with h | h
+    · have ht := hmin 2 (Nat.mem_primeFactors.mpr ⟨by decide,h,hn.ne'⟩)
+      omega
+    · have ht := hmin 3 (Nat.mem_primeFactors.mpr ⟨by decide,h,hn.ne'⟩)
+      omega
+  have hbudget := decimal_budget p m B hlo hm3
+    (hsize.trans (Nat.pow_le_pow_left (by omega : 2*p ≤ 4*p) m))
+  have hb : B*(3^m)^(p-1) ≤ 10^(p*m-1) := by
+    rw [← pow_mul, Nat.mul_comm m]
+    exact hbudget.le
+  obtain ⟨q,hq,hlarge,hl,hu⟩ :=
+    bertrand_prime_window (n:=p*m) (by omega) hB (by positivity) hPS hb
+  have hfloor := unchanged 3 m (by decide)
+  have hmq : m < q := by omega
+  exact ⟨_,candidate_of_prime_power_window hp.pos hnpm hdiv hcard hq (hfresh q hq hmq)
+    (hnpm.symm ▸ hl) (hnpm.symm ▸ hu)⟩
+
 
 /-- The explicit prime interval in Dusart (2010), Proposition 6.8. -/
 def H2 : Prop := ∀ x : ℝ, 396738 < x → ∃ q : ℕ, q.Prime ∧ x < q ∧
@@ -613,7 +639,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a182749.main := by
   · rintro hw rfl
     exact no_candidate_four hw
   · intro h4
-    obtain ⟨p,m,B,hprime,hnpm,hm3,hpm,hB,hdiv,hcard,hsmall,hfresh⟩ := baseline n hn hs h4
+    obtain ⟨p,m,B,hprime,hnpm,hm3,hpm,hB,hdiv,hcard,hsmall,_hmin,hfresh⟩ := baseline n hn hs h4
     have hp2 := hprime.two_le
     have h4p : 2*p ≤ 4*p := by omega
     have hbudget := decimal_budget p m B hp2 hm3 (hsmall.trans (Nat.pow_le_pow_left h4p _))
