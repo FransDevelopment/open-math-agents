@@ -53,7 +53,7 @@ private theorem product_diff (j : ℕ) (f : ℕ → ℤ) (x : ℕ) :
   | succ j ih =>
     change diff (j+1) _ (x+1) - diff (j+1) _ x = _
     rw [ih (x+1), ih x]
-    simp only [diff, Nat.cast_succ, Nat.cast_add, Nat.cast_one]
+    simp only [diff, Nat.cast_succ]
     ring
 
 private theorem diff_const (j x : ℕ) : diff (j+1) (fun _ => 1) x = 0 := by
