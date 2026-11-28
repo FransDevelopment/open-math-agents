@@ -520,7 +520,7 @@ private theorem fortynine : ∃ W, Candidate 49 W := by
     rw [Nat.prime_def_le_sqrt]
     refine ⟨by decide, ?_⟩
     intro k hk hbound hd
-    have hb : k < 4096 := hbound.trans_lt (by decide : Nat.sqrt 16384001 < 4096)
+    have hb : k < 4096 := hbound.trans_lt (Nat.sqrt_lt.mpr (by decide : 16384001 < 4096*4096))
     have tab : ∀ a b : Fin 64, 2 ≤ 64*a.val+b.val → ¬ (64*a.val+b.val) ∣ 16384001 := by decide
     have hdecomp : 64*(k/64)+k%64 = k := by omega
     have h := tab ⟨k/64, by omega⟩ ⟨k%64, by omega⟩
@@ -693,7 +693,8 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a182749.main := by
           omega
         have h35 : n ≠ 35 := by
           rintro rfl
-          exact hs ((Nat.squarefree_iff_nodup_primeFactorsList (by decide : (35:ℕ) ≠ 0)).2 (by decide))
+          exact hs ((Nat.squarefree_mul (by decide : Nat.Coprime 5 7)).2
+            ⟨(by decide : Nat.Prime 5).squarefree, (by decide : Nat.Prime 7).squarefree⟩)
         have hne : n ∉ [25,35,49] := by simp [h25,h35,h49]
         have ht := prime_interval_threshold p m B hp5 hpm
           (hnpm ▸ ho) (hnpm ▸ hne) hsmall hbudget
