@@ -108,11 +108,13 @@ private theorem two_prime_fourth_powers (a b : ℕ) (ha : a.Prime) (hb : b.Prime
     ArithmeticFunction.sigma_zero_apply_prime_pow ha,
     ← ArithmeticFunction.sigma_zero_apply, ArithmeticFunction.sigma_zero_apply_prime_pow hb]
 
+private theorem prime200003 : Nat.Prime 200003 := by norm_num
+
 theorem twentyfive :
     let W : ℕ := 625*200003^4
     25 ∣ W ∧ 10^24 ≤ W ∧ W < 10^25 ∧ W.divisors.card = 25 := by
   refine ⟨dvd_mul_of_dvd_left (by decide : 25 ∣ 625) _, by decide, by decide, ?_⟩
-  exact two_prime_fourth_powers 5 200003 (by decide) (by decide) (by decide)
+  exact two_prime_fourth_powers 5 200003 (by decide) prime200003 (by decide)
 
 
 /-- Below the uniform 3^m threshold, a finite calculation handles every
