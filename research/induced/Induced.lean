@@ -106,7 +106,7 @@ theorem laplace_tail (a q : ℕ → ℂ) (ha : Summable (fun k => ‖a k‖))
 one real mixed matrix element per vector of a dense spanning set. -/
 theorem overlap_defect {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (x y : E) (hn : ‖x‖=‖y‖) :
-    ‖x-y‖^2 = 2*(‖y‖^2-(inner ℂ x y).re) := by
+    ‖x-y‖^2 = 2*(‖y‖^2-RCLike.re (inner ℂ x y)) := by
   rw [@norm_sub_sq ℂ,hn]
   ring
 
