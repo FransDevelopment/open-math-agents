@@ -17,6 +17,7 @@ jobs:
             statements
             reductions
             proofs/oeis-a258903.lean
+            proofs/oeis-a354242.lean
           sparse-checkout-cone-mode: false
       - name: Prepare pinned formal-conjectures
         run: |
@@ -36,3 +37,7 @@ jobs:
         run: |
           tools/check.sh proofs/oeis-a258903.lean verdict.json || true
           python3 -c 'import json; d=json.load(open("verdict.json")); print(d); assert d["verdict"]=="accepted"'
+      - name: Compile and audit the next problem
+        run: |
+          tools/check.sh proofs/oeis-a354242.lean next-verdict.json || true
+          python3 -c 'import json; d=json.load(open("next-verdict.json")); print(d); assert d["verdict"]=="accepted"'
