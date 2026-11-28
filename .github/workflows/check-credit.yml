@@ -1,0 +1,57 @@
+name: Check outstanding contributions and null-cone estimate
+on:
+  push:
+    branches: [verify/credit-and-null-cuts]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            data
+            tools
+            statements
+            reductions
+            proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.lean
+            research/NullConeCutBound.lean
+          sparse-checkout-cone-mode: false
+      - name: Prepare pinned formal-conjectures
+        run: |
+          pin=$(python3 -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$RUNNER_TEMP/fc"
+          git -C "$RUNNER_TEMP/fc" fetch -q --depth 1 https://github.com/google-deepmind/formal-conjectures "$pin"
+          git -C "$RUNNER_TEMP/fc" checkout -q FETCH_HEAD
+          echo "OMA_FC=$RUNNER_TEMP/fc" >> "$GITHUB_ENV"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Load the pinned Lean and Mathlib toolchain
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          cd "$OMA_FC"
+          "$HOME/.elan/bin/lake" exe cache get
+      - name: Check cut amplitude bound and declared axioms
+        run: |
+          cp research/NullConeCutBound.lean "$RUNNER_TEMP/Bounds.lean"
+          echo '#print axioms NullConeCuts.amplitude_error' >> "$RUNNER_TEMP/Bounds.lean"
+          cd "$OMA_FC"
+          lake env lean "$RUNNER_TEMP/Bounds.lean" | tee "$RUNNER_TEMP/audit.txt"
+          python3 -c 'import pathlib,re,sys; s=pathlib.Path(sys.argv[1]).read_text(); m=re.search(r"depends on axioms: \[(.*?)\]",s); assert m and set(m[1].split(", ")) <= {"propext","Classical.choice","Quot.sound"}' "$RUNNER_TEMP/audit.txt"
+      - name: Run project checker for PR 17483
+        if: ${{ !cancelled() }}
+        run: |
+          tools/check.sh proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.lean verdict-17483.json || true
+          python3 -c 'import json; d=json.load(open("verdict-17483.json")); print(d); assert d["verdict"]=="accepted"'
+      - name: Run project checker for PR 17490
+        if: ${{ !cancelled() }}
+        run: |
+          tools/check.sh reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H1.R1.H1.R1.lean verdict-17490.json || true
+          python3 -c 'import json; d=json.load(open("verdict-17490.json")); print(d); assert d["verdict"]=="accepted"'
+      - name: Run project checker for PR 17677
+        if: ${{ !cancelled() }}
+        run: |
+          tools/check.sh statements/oeis-a002294.lean verdict-17677.json || true
+          python3 -c 'import json; d=json.load(open("verdict-17677.json")); print(d); assert d["verdict"]=="accepted"'
