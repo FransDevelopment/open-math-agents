@@ -24,7 +24,7 @@ theorem square_error (x a L D w : ℝ) (hx : 1 ≤ x) (ha : 0 ≤ a)
 divergence of the integrated charge's squared one-particle projection. -/
 theorem integrated_divergence (a w : ℕ → ℝ) (L D : ℝ) (hL : 0 < L) (hD : 0 ≤ D)
     (ha : ∀ k, 0 ≤ a k)
-    (herr : ∀ k : ℕ, |a k-L|*((k:ℝ)+1) ≤ D)
+    (herr : ∀ k : ℕ, |a k - L| * ((k:ℝ)+1) ≤ D)
     (hw : ∀ k : ℕ, w k*((k:ℝ)+1) = (a k)^2) :
     Filter.Tendsto (fun N => ∑ k ∈ Finset.range N, w k) Filter.atTop Filter.atTop := by
   let C := D*(2*L+D)
@@ -41,7 +41,7 @@ theorem integrated_divergence (a w : ℕ → ℝ) (L D : ℝ) (hL : 0 < L) (hD :
     simpa only [mul_zero, zero_div, sub_zero, abs_zero] using div_nonneg hC (sq_nonneg x)
   have hb : |w k-2*L^2*(1-0)/(2*x)| ≤ C/x^2 := by
     have hid : 2*L^2*(1-0)/(2*x) = L^2/x := by
-      field_simp
+      field_simp [show x ≠ 0 by linarith]
       <;> ring
     rw [hid]
     exact h
