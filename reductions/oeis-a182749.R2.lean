@@ -516,7 +516,17 @@ theorem twentyfive :
 set_option maxRecDepth 65536 in
 set_option maxHeartbeats 4000000 in
 private theorem fortynine : ∃ W, Candidate 49 W := by
-  have hq : Nat.Prime 16384001 := by decide
+  have hq : Nat.Prime 16384001 := by
+    rw [Nat.prime_def_le_sqrt]
+    refine ⟨by decide, ?_⟩
+    intro k hk hbound hd
+    have hb : k < 4096 := hbound.trans_lt (by decide : Nat.sqrt 16384001 < 4096)
+    have tab : ∀ a b : Fin 64, 2 ≤ 64*a.val+b.val → ¬ (64*a.val+b.val) ∣ 16384001 := by decide
+    have hdecomp : 64*(k/64)+k%64 = k := by omega
+    have h := tab ⟨k/64, by omega⟩ ⟨k%64, by omega⟩
+    change 2 ≤ 64*(k/64)+k%64 → ¬ (64*(k/64)+k%64) ∣ 16384001 at h
+    rw [hdecomp] at h
+    exact h (by omega) hd
   refine ⟨_, candidate_of_prime_power_window (n:=49) (b:=7^6) (p:=7) (m:=7)
     (q:=16384001) (by decide) (by decide) (by decide) ?_ hq (by decide)
     (by decide) (by decide)⟩
@@ -558,8 +568,7 @@ theorem bertrand_prime_window {n b p R : ℕ} (hn : 0 < n) (hb : 0 < b) (hR : 0 
 
 
 private theorem prime_interval_threshold (p m B : ℕ) (hp : 5 ≤ p) (hm : p ≤ m)
-    (hprime : p.Prime) (hs : ¬ Squarefree (p*m)) (ho : ¬ 2 ∣ p*m)
-    (h25 : p*m ≠ 25) (h49 : p*m ≠ 49) (hB : B ≤ (2*p)^m)
+    (ho : ¬ 2 ∣ p*m) (hne : p*m ∉ [25,35,49]) (hB : B ≤ (2*p)^m)
     (hbudget : B*3^((p-1)*m) < 10^(p*m-1)) :
     B*100000001^(p-1) ≤ 10^(p*m-1) := by
   by_cases hlarge : 17 ≤ m
@@ -570,11 +579,10 @@ private theorem prime_interval_threshold (p m B : ℕ) (hp : 5 ≤ p) (hm : p �
       _ = B*3^((p-1)*m) := by rw [← pow_mul, Nat.mul_comm m]
       _ ≤ _ := hbudget.le
   · have table : ∀ u v : Fin 17, 5 ≤ u.val → u.val ≤ v.val →
-        u.val.Prime → ¬ Squarefree (u.val*v.val) → ¬ 2 ∣ u.val*v.val →
-        u.val*v.val ≠ 25 → u.val*v.val ≠ 49 →
+        ¬ 2 ∣ u.val*v.val → u.val*v.val ∉ [25,35,49] →
         (2*u.val)^v.val*100000001^(u.val-1) ≤ 10^(u.val*v.val-1) := by decide
     exact (Nat.mul_le_mul_right _ hB).trans
-      (table ⟨p, by omega⟩ ⟨m, by omega⟩ hp hm hprime hs ho h25 h49)
+      (table ⟨p, by omega⟩ ⟨m, by omega⟩ hp hm ho hne)
 
 
 
@@ -683,8 +691,12 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a182749.main := by
           intro he
           have h := hmin 2 (Nat.mem_primeFactors.mpr ⟨by decide, he, hn.ne'⟩)
           omega
-        have ht := prime_interval_threshold p m B hp5 hpm hprime (hnpm ▸ hs)
-          (hnpm ▸ ho) (hnpm ▸ h25) (hnpm ▸ h49) hsmall hbudget
+        have h35 : n ≠ 35 := by
+          rintro rfl
+          exact hs ((Nat.squarefree_iff_nodup_primeFactorsList (by decide : (35:ℕ) ≠ 0)).2 (by decide))
+        have hne : n ∉ [25,35,49] := by simp [h25,h35,h49]
+        have ht := prime_interval_threshold p m B hp5 hpm
+          (hnpm ▸ ho) (hnpm ▸ hne) hsmall hbudget
         exact decimal_prime_on_tail p m B hp2 hpm hB hbudget ht (tail_window lo hi)
     obtain ⟨q,hq,hbig,hl,hu⟩ := hw
     exact ⟨_, candidate_of_prime_power_window hprime.pos hnpm hdiv hcard hq
