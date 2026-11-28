@@ -46,3 +46,21 @@ direct[4:,1] = coeff[:4]
 error = max(abs((tests.T @ (quad[:,None]*Y) - direct).ravel()))
 print(f"Swept side vs terminal annulus, eight modes: max error {error:.3g}; zero moment error {max(abs(moments)):.3g}.")
 assert error < 3e-8 and max(abs(moments)) < 3e-8
+
+# Independently integrate the complete quadratic action on the orthogonal
+# two-particle states |2_j>. Includes all endpoint and swept-side terms.
+modes = 256
+zeros = z[:modes]
+freq = omega[:modes]
+denom = 2*R**2*j1(zeros)**2
+arg = rad[:, None]*freq
+v = j0(arg) / np.sqrt(denom)
+deriv = -j1(arg)*freq / np.sqrt(denom)
+I = rad[:, None]**2*(j0(arg)**2+j1(arg)**2)/(2*denom)
+kernel = -2*freq*I + rad[:, None]*v*deriv/freq
+coef = quad @ (np.exp(2j*t[:,None]*freq)*kernel)
+model = 1j*((R-T)*np.exp(2j*freq*T)-(R+T))/(4*R)
+assert max(abs(coef[-40:]-model[-40:])) < .001
+slope = 2*np.mean(abs(coef)**2)
+assert abs(slope - 5/16) < .005
+print(f"At half radius, 256-mode same-mode pair weight/N={slope:.6f}; target 5/16={5/16:.6f}.")

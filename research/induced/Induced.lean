@@ -110,6 +110,13 @@ theorem overlap_defect {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ
   rw [@norm_sub_sq ℂ,hn]
   ring
 
+/-- The log width of any fixed positive metric interval is invariant
+under deterministic multiplicative normalization at the cutoff. -/
+theorem metric_log_window (a d c : ℝ) (ha : 0<a) (hd : 0<d) (hc : 0<c) :
+    Real.log (d/c)/2-Real.log (a/c)/2 = Real.log (d/a)/2 := by
+  rw [Real.log_div hd.ne' hc.ne', Real.log_div ha.ne' hc.ne', Real.log_div hd.ne' ha.ne']
+  ring
+
 end Induced
 #print axioms Induced.regular_side_moment
 #print axioms Induced.frequency_gap
@@ -122,3 +129,4 @@ end Induced
 #print axioms Induced.cuts_total
 #print axioms Induced.laplace_tail
 #print axioms Induced.overlap_defect
+#print axioms Induced.metric_log_window
