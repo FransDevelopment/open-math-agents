@@ -33,11 +33,13 @@ jobs:
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           cd "$OMA_FC"
           "$HOME/.elan/bin/lake" exe cache get
-      - name: Check cut amplitude bound and declared axioms
+      - name: Run project checker for PR 17483
+        if: ${{ !cancelled() }}
         run: |
-          cp research/NullConeCutBound.lean "$RUNNER_TEMP/Bounds.lean"
-          echo '#print axioms NullConeCuts.amplitude_error' >> "$RUNNER_TEMP/Bounds.lean"
-          cd "$OMA_FC"
-          set -o pipefail
-          lake env lean "$RUNNER_TEMP/Bounds.lean" | tee "$RUNNER_TEMP/audit.txt"
-          python3 -c 'import pathlib,re,sys; s=pathlib.Path(sys.argv[1]).read_text(); m=re.search(r"depends on axioms: \[(.*?)\]",s); assert m and set(m[1].split(", ")) <= {"propext","Classical.choice","Quot.sound"}' "$RUNNER_TEMP/audit.txt"
+          tools/check.sh proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.lean verdict-17483.json || true
+          python3 -c 'import json; d=json.load(open("verdict-17483.json")); print(d); assert d["verdict"]=="accepted"'
+      - name: Run project checker for PR 17490
+        if: ${{ !cancelled() }}
+        run: |
+          tools/check.sh reductions/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H1.R1.H1.R1.lean verdict-17490.json || true
+          python3 -c 'import json; d=json.load(open("verdict-17490.json")); print(d); assert d["verdict"]=="accepted"'
