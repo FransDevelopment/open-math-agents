@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1
 import Mathlib
 
+/-! Proof of the nine-class order-22 Erdős #23 step using five explicit 2-colorings
+and an exact rational sum-of-squares certificate under D4 symmetry. -/
+
 namespace Erdos23H1Proof
 
 open Finset SimpleGraph
@@ -80,58 +83,28 @@ private lemma sum_M5 (g : Fin 9 × Fin 9 → ℕ) :
   rw [M5, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
   omega
 
-private lemma weight_bound_wlog (a b c d u v x y z : ℕ)
-    (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) (hd : 1 ≤ d)
-    (hu : 1 ≤ u) (hv : 1 ≤ v) (hx : 1 ≤ x) (hy : 1 ≤ y) (hz : 1 ≤ z)
-    (hsum : a + b + c + d + u + v + x + y + z = 22)
-    (hab : a ≤ b) (hcd : c ≤ d) (habcd : a + b ≤ c + d) :
-    c * d + a * b ≤ 17 ∨
-    v * d + z * x + a * y ≤ 17 ∨
-    u * z + v * b + c * y ≤ 17 ∨
-    u * c + a * x + z * y ≤ 17 ∨
-    z * v + d * x + u * b ≤ 17 := by
-  by_contra h
-  push_neg at h
-  rcases h with ⟨hS1, hS2, hS3, hS4, hS5⟩
-  have hA : 11 ≤ a + b + c + d := by
-    by_contra hlt
-    have hleZ : (a : ℤ) + b + c + d ≤ 10 := by omega
-    have hgeZ : (4 : ℤ) ≤ a + b + c + d := by omega
-    have h1 : (0 : ℤ) ≤ ((c : ℤ) - d) ^ 2 + ((a : ℤ) - b) ^ 2 +
-        2 * ((a : ℤ) + b - 2) * ((c : ℤ) + d - 2) := by
-      have hp : (0 : ℤ) ≤ (a : ℤ) + b - 2 := by omega
-      have hq : (0 : ℤ) ≤ (c : ℤ) + d - 2 := by omega
-      positivity
-    have h2 : ((a : ℤ) + b + c + d - 2) ^ 2 + 4 - 4 * ((c : ℤ) * d + a * b) =
-        ((c : ℤ) - d) ^ 2 + ((a : ℤ) - b) ^ 2 +
-        2 * ((a : ℤ) + b - 2) * ((c : ℤ) + d - 2) := by ring
-    have h3 : ((a : ℤ) + b + c + d - 2) ^ 2 ≤ 64 := by nlinarith
-    have h4 : (18 : ℤ) ≤ (c : ℤ) * d + a * b := by exact_mod_cast hS1
-    linarith
-  set qa : ℚ := a; set qb : ℚ := b; set qc : ℚ := c; set qd : ℚ := d
-  set qu : ℚ := u; set qv : ℚ := v; set qx : ℚ := x; set qy : ℚ := y; set qz : ℚ := z
-  have hqa : (0 : ℚ) ≤ qa - 1 := by have : (1 : ℚ) ≤ qa := by exact_mod_cast ha; linarith
-  have hba : (0 : ℚ) ≤ qb - qa := by have : qa ≤ qb := by exact_mod_cast hab; linarith
-  have hqc : (0 : ℚ) ≤ qc - 1 := by have : (1 : ℚ) ≤ qc := by exact_mod_cast hc; linarith
-  have hdc : (0 : ℚ) ≤ qd - qc := by have : qc ≤ qd := by exact_mod_cast hcd; linarith
-  have hcdab : (0 : ℚ) ≤ qc + qd - qa - qb := by
-    have : qa + qb ≤ qc + qd := by exact_mod_cast habcd
-    linarith
-  have hA11 : (0 : ℚ) ≤ qa + qb + qc + qd - 11 := by
-    have : (11 : ℚ) ≤ qa + qb + qc + qd := by exact_mod_cast hA
-    linarith
-  have hqu : (0 : ℚ) ≤ qu - 1 := by have : (1 : ℚ) ≤ qu := by exact_mod_cast hu; linarith
-  have hqv : (0 : ℚ) ≤ qv - 1 := by have : (1 : ℚ) ≤ qv := by exact_mod_cast hv; linarith
-  have hqx : (0 : ℚ) ≤ qx - 1 := by have : (1 : ℚ) ≤ qx := by exact_mod_cast hx; linarith
-  have hqy : (0 : ℚ) ≤ qy - 1 := by have : (1 : ℚ) ≤ qy := by exact_mod_cast hy; linarith
-  have hqz : (0 : ℚ) ≤ qz - 1 := by have : (1 : ℚ) ≤ qz := by exact_mod_cast hz; linarith
-  have hqsum : qa + qb + qc + qd + qu + qv + qx + qy + qz = 22 := by exact_mod_cast hsum
+private lemma weight_bound_rat (qa qb qc qd qu qv qx qy qz : ℚ)
+    (ha : 1 ≤ qa) (hab : qa ≤ qb) (hc : 1 ≤ qc) (hcd : qc ≤ qd)
+    (habcd : qa + qb ≤ qc + qd) (hA : 11 ≤ qa + qb + qc + qd)
+    (hu : 1 ≤ qu) (hv : 1 ≤ qv) (hx : 1 ≤ qx) (hy : 1 ≤ qy) (hz : 1 ≤ qz)
+    (hsum : qa + qb + qc + qd + qu + qv + qx + qy + qz = 22)
+    (hS1 : 18 ≤ qc * qd + qa * qb)
+    (hS2 : 18 ≤ qv * qd + qz * qx + qa * qy)
+    (hS3 : 18 ≤ qu * qz + qv * qb + qc * qy)
+    (hS4 : 18 ≤ qu * qc + qa * qx + qz * qy)
+    (hS5 : 18 ≤ qz * qv + qd * qx + qu * qb) : False := by
+  have hqa : (0 : ℚ) ≤ qa - 1 := by linarith
+  have hba : (0 : ℚ) ≤ qb - qa := by linarith
+  have hqc : (0 : ℚ) ≤ qc - 1 := by linarith
+  have hdc : (0 : ℚ) ≤ qd - qc := by linarith
+  have hcdab : (0 : ℚ) ≤ qc + qd - qa - qb := by linarith
+  have hA11 : (0 : ℚ) ≤ qa + qb + qc + qd - 11 := by linarith
+  have hqu : (0 : ℚ) ≤ qu - 1 := by linarith
+  have hqv : (0 : ℚ) ≤ qv - 1 := by linarith
+  have hqx : (0 : ℚ) ≤ qx - 1 := by linarith
+  have hqy : (0 : ℚ) ≤ qy - 1 := by linarith
+  have hqz : (0 : ℚ) ≤ qz - 1 := by linarith
   have hqz_eq : qz = 22 - qa - qb - qc - qd - qu - qv - qx - qy := by linarith
-  have hqS1 : (18 : ℚ) ≤ qc * qd + qa * qb := by exact_mod_cast hS1
-  have hqS2 : (18 : ℚ) ≤ qv * qd + qz * qx + qa * qy := by exact_mod_cast hS2
-  have hqS3 : (18 : ℚ) ≤ qu * qz + qv * qb + qc * qy := by exact_mod_cast hS3
-  have hqS4 : (18 : ℚ) ≤ qu * qc + qa * qx + qz * qy := by exact_mod_cast hS4
-  have hqS5 : (18 : ℚ) ≤ qz * qv + qd * qx + qu * qb := by exact_mod_cast hS5
   rcases le_total (qu + qy) (qv + qx) with hsp | hsp
   · have hsp0 : (0 : ℚ) ≤ qv + qx - qu - qy := by linarith
     let rhs : ℚ :=
@@ -198,6 +171,43 @@ private lemma weight_bound_wlog (a b c d u v x y z : ℕ)
         2 * (qz * qv + qd * qx + qu * qb)) = rhs := by
       dsimp only [rhs]; rw [hqz_eq]; ring
     linarith
+
+private lemma weight_bound_wlog (a b c d u v x y z : ℕ)
+    (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) (hd : 1 ≤ d)
+    (hu : 1 ≤ u) (hv : 1 ≤ v) (hx : 1 ≤ x) (hy : 1 ≤ y) (hz : 1 ≤ z)
+    (hsum : a + b + c + d + u + v + x + y + z = 22)
+    (hab : a ≤ b) (hcd : c ≤ d) (habcd : a + b ≤ c + d) :
+    c * d + a * b ≤ 17 ∨
+    v * d + z * x + a * y ≤ 17 ∨
+    u * z + v * b + c * y ≤ 17 ∨
+    u * c + a * x + z * y ≤ 17 ∨
+    z * v + d * x + u * b ≤ 17 := by
+  by_contra h
+  push Not at h
+  rcases h with ⟨hS1, hS2, hS3, hS4, hS5⟩
+  have hA : 11 ≤ a + b + c + d := by
+    by_contra hlt
+    have hleZ : (a : ℤ) + b + c + d ≤ 10 := by omega
+    have hgeZ : (4 : ℤ) ≤ a + b + c + d := by omega
+    have h1 : (0 : ℤ) ≤ ((c : ℤ) - d) ^ 2 + ((a : ℤ) - b) ^ 2 +
+        2 * ((a : ℤ) + b - 2) * ((c : ℤ) + d - 2) := by
+      have hp : (0 : ℤ) ≤ (a : ℤ) + b - 2 := by omega
+      have hq : (0 : ℤ) ≤ (c : ℤ) + d - 2 := by omega
+      positivity
+    have h2 : ((a : ℤ) + b + c + d - 2) ^ 2 + 4 - 4 * ((c : ℤ) * d + a * b) =
+        ((c : ℤ) - d) ^ 2 + ((a : ℤ) - b) ^ 2 +
+        2 * ((a : ℤ) + b - 2) * ((c : ℤ) + d - 2) := by ring
+    have h3 : ((a : ℤ) + b + c + d - 2) ^ 2 ≤ 64 := by nlinarith
+    have h4 : (18 : ℤ) ≤ (c : ℤ) * d + a * b := by exact_mod_cast Nat.succ_le_of_lt hS1
+    linarith
+  exact weight_bound_rat a b c d u v x y z
+    (by exact_mod_cast ha) (by exact_mod_cast hab) (by exact_mod_cast hc) (by exact_mod_cast hcd)
+    (by exact_mod_cast habcd) (by exact_mod_cast hA)
+    (by exact_mod_cast hu) (by exact_mod_cast hv) (by exact_mod_cast hx)
+    (by exact_mod_cast hy) (by exact_mod_cast hz) (by exact_mod_cast hsum)
+    (by exact_mod_cast Nat.succ_le_of_lt hS1) (by exact_mod_cast Nat.succ_le_of_lt hS2)
+    (by exact_mod_cast Nat.succ_le_of_lt hS3) (by exact_mod_cast Nat.succ_le_of_lt hS4)
+    (by exact_mod_cast Nat.succ_le_of_lt hS5)
 
 private lemma weight_bound_ab_cd (a b c d u v x y z : ℕ)
     (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) (hd : 1 ≤ d)
@@ -301,11 +311,19 @@ private lemma loss_le_of_coloring
           · calc
               (1 : ℕ) ≤ (if f i = (f i, f j).1 ∧ f j = (f i, f j).2 then 1 else 0) +
                         (if f i = (f i, f j).2 ∧ f j = (f i, f j).1 then 1 else 0) := by simp
-              _ ≤ _ := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hp
+              _ ≤ _ := Finset.single_le_sum
+                (f := fun p : Fin 9 × Fin 9 =>
+                  (if f i = p.1 ∧ f j = p.2 then (1 : ℕ) else 0) +
+                  (if f i = p.2 ∧ f j = p.1 then (1 : ℕ) else 0))
+                (fun _ _ => Nat.zero_le _) hp
           · calc
               (1 : ℕ) ≤ (if f i = (f j, f i).1 ∧ f j = (f j, f i).2 then 1 else 0) +
                         (if f i = (f j, f i).2 ∧ f j = (f j, f i).1 then 1 else 0) := by simp
-              _ ≤ _ := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hp
+              _ ≤ _ := Finset.single_le_sum
+                (f := fun p : Fin 9 × Fin 9 =>
+                  (if f i = p.1 ∧ f j = p.2 then (1 : ℕ) else 0) +
+                  (if f i = p.2 ∧ f j = p.1 then (1 : ℕ) else 0))
+                (fun _ _ => Nat.zero_le _) hp
         · exact Nat.zero_le _
     _ = ∑ p ∈ M, 2 *
           ((Finset.univ.filter (fun i => f i = p.1)).card *
