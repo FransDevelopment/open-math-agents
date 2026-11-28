@@ -125,6 +125,10 @@ private lemma sqrt_sq_lt_of_squarefree {m : ℕ} (hm : Squarefree m) (hm1 : 1 < 
   rw [h1] at heq
   omega
 
+private lemma sq_le_sq_of_bounds {x M : ℤ} (h1 : -M ≤ x) (h2 : x ≤ M) :
+    x ^ 2 ≤ M ^ 2 := by
+  nlinarith
+
 private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
     (ha_sf : Squarefree a) (hn_sf : Squarefree n) (hcop : a.Coprime n)
     (hα : (n : ℤ) ∣ (a : ℤ) + 1) (hβ : ∃ β : ℤ, (a : ℤ) ∣ β ^ 2 - (n : ℤ)) :
@@ -153,9 +157,9 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
       calc (a * n) ^ 2 = (n * (a * n)) * a := by ring
         _ < ((Xm + 1) ^ 2 * (Ym + 1) ^ 2) * (Zm + 1) ^ 2 := h2
         _ = ((Xm + 1) * ((Ym + 1) * (Zm + 1))) ^ 2 := by ring
-    nlinarith
-  haveI : NeZero n := ⟨by omega⟩
-  haveI : NeZero a := ⟨by omega⟩
+    exact lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _) hsq
+  have : NeZero n := ⟨by omega⟩
+  have : NeZero a := ⟨by omega⟩
   let S : Finset (ℕ × ℕ × ℕ) :=
     Finset.range (Xm + 1) ×ˢ (Finset.range (Ym + 1) ×ˢ Finset.range (Zm + 1))
   let T : Finset (ZMod n × ZMod a) := Finset.univ
@@ -173,20 +177,14 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
   set z : ℤ := (p₁.2.2 : ℤ) - (p₂.2.2 : ℤ)
   have hxyz_ne : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0 := by
     by_contra hall
-    push_neg at hall
+    push Not at hall
     obtain ⟨hx0, hy0, hz0⟩ := hall
     apply hne
     ext <;> omega
   simp only [S, Finset.mem_product, Finset.mem_range] at hp₁ hp₂
-  have hx_le : x ^ 2 ≤ (Xm : ℤ) ^ 2 := by
-    have : -(Xm : ℤ) ≤ x ∧ x ≤ (Xm : ℤ) := by omega
-    nlinarith
-  have hy_le : y ^ 2 ≤ (Ym : ℤ) ^ 2 := by
-    have : -(Ym : ℤ) ≤ y ∧ y ≤ (Ym : ℤ) := by omega
-    nlinarith
-  have hz_le : z ^ 2 ≤ (Zm : ℤ) ^ 2 := by
-    have : -(Zm : ℤ) ≤ z ∧ z ≤ (Zm : ℤ) := by omega
-    nlinarith
+  have hx_le : x ^ 2 ≤ (Xm : ℤ) ^ 2 := sq_le_sq_of_bounds (by omega) (by omega)
+  have hy_le : y ^ 2 ≤ (Ym : ℤ) ^ 2 := sq_le_sq_of_bounds (by omega) (by omega)
+  have hz_le : z ^ 2 ≤ (Zm : ℤ) ^ 2 := sq_le_sq_of_bounds (by omega) (by omega)
   have hx_lt : x ^ 2 < (n : ℤ) := lt_of_le_of_lt hx_le (by exact_mod_cast hXsq)
   have hy_lt : y ^ 2 < (a : ℤ) * (n : ℤ) := lt_of_le_of_lt hy_le (by exact_mod_cast hYsq)
   have hz_lt : z ^ 2 < (a : ℤ) := lt_of_le_of_lt hz_le (by exact_mod_cast hZsq)
@@ -239,17 +237,17 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
   have haZ : (0 : ℤ) < (a : ℤ) := by omega
   have hnZ : (0 : ℤ) < (n : ℤ) := by omega
   have hQ_gt : -((a : ℤ) * (n : ℤ)) < Q := by
-    have : (n : ℤ) * z ^ 2 < (a : ℤ) * (n : ℤ) := by nlinarith
-    have : 0 ≤ (a : ℤ) * x ^ 2 + y ^ 2 := by positivity
+    have h1 : (n : ℤ) * z ^ 2 < (a : ℤ) * (n : ℤ) := by nlinarith only [hnZ, hz_lt]
+    have h2 : 0 ≤ (a : ℤ) * x ^ 2 + y ^ 2 := by positivity
     dsimp only [Q]; linarith
   have hQ_lt : Q < 2 * ((a : ℤ) * (n : ℤ)) := by
-    have : (a : ℤ) * x ^ 2 < (a : ℤ) * (n : ℤ) := by nlinarith
-    have : 0 ≤ (n : ℤ) * z ^ 2 := by positivity
+    have h1 : (a : ℤ) * x ^ 2 < (a : ℤ) * (n : ℤ) := by nlinarith only [haZ, hx_lt]
+    have h2 : 0 ≤ (n : ℤ) * z ^ 2 := by positivity
     dsimp only [Q]; linarith
   have hq01 : q = 0 ∨ q = 1 := by
     have han_pos : (0 : ℤ) < (a : ℤ) * (n : ℤ) := mul_pos haZ hnZ
-    have hq_gt : -1 < q := by nlinarith
-    have hq_lt : q < 2 := by nlinarith
+    have hq_gt : -1 < q := by nlinarith only [han_pos, hQ_gt, hq]
+    have hq_lt : q < 2 := by nlinarith only [han_pos, hQ_lt, hq]
     omega
   rcases hq01 with rfl | rfl
   · have hQ0 : (a : ℤ) * x ^ 2 + y ^ 2 = (n : ℤ) * z ^ 2 := by
@@ -257,8 +255,8 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
     have hz_ne : z ≠ 0 := by
       intro hz0
       rw [hz0] at hQ0
-      have hx0 : x = 0 := by nlinarith
-      have hy0 : y = 0 := by nlinarith
+      have hx0 : x = 0 := by nlinarith only [haZ, hQ0]
+      have hy0 : y = 0 := by nlinarith only [haZ, hQ0]
       rcases hxyz_ne with h | h | h <;> exact h (by assumption)
     exact ⟨x, y, z, hz_ne, hQ0⟩
   · have hQ1 : (a : ℤ) * x ^ 2 + y ^ 2 - (n : ℤ) * z ^ 2 = (a : ℤ) * (n : ℤ) := by
@@ -268,12 +266,13 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
 
 private lemma dvd_sq_sub_of_jacobi_eq_one {p n : ℕ} (hp : p.Prime)
     (hJ : jacobiSym (n : ℤ) p = 1) : ∃ β : ℤ, (p : ℤ) ∣ β ^ 2 - (n : ℤ) := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   obtain ⟨r, hr⟩ := ZMod.isSquare_of_jacobiSym_eq_one hJ
   refine ⟨(r.val : ℤ), ?_⟩
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  push_cast
-  rw [ZMod.natCast_zmod_val, sq, ← hr, sub_self]
+  have h1 : (((r.val : ℤ) ^ 2 - (n : ℤ) : ℤ) : ZMod p) = (r : ZMod p) ^ 2 - ((n : ℤ) : ZMod p) := by
+    simp [ZMod.natCast_zmod_val]
+  rw [h1, sq, ← hr, sub_self]
 
 private lemma coprime_of_modEq_neg_one {c m : ℕ} (hm : 0 < m) (h : c ≡ m - 1 [MOD m]) :
     c.Coprime m := by
@@ -329,7 +328,7 @@ private lemma exists_aux_and_squares {n : ℕ} (hn_sf : Squarefree n) (hn2 : 2 �
       have hnat : n ∣ p + 1 := (Nat.modEq_zero_iff_dvd).mp (hadd.trans (Nat.modEq_zero_iff_dvd.mpr dvd_rfl))
       exact_mod_cast hnat
     have hcop_pn : p.Coprime n := (hp.coprime_iff_not_dvd).mpr (Nat.not_dvd_of_pos_of_lt (by omega) hpn)
-    haveI : Fact p.Prime := ⟨hp⟩
+    have : Fact p.Prime := ⟨hp⟩
     obtain ⟨u, v, huv⟩ := Nat.Prime.sq_add_sq (p := p) (by omega)
     have hJ : jacobiSym (n : ℤ) p = 1 := by
       rw [jacobiSym.quadratic_reciprocity_one_mod_four' hodd hp4]
@@ -376,7 +375,7 @@ private lemma exists_aux_and_squares {n : ℕ} (hn_sf : Squarefree n) (hn2 : 2 �
         exact (Nat.coprime_two_left.mpr hm_odd).mul_dvd_of_dvd_of_dvd h2_dvd hm_dvd
       exact_mod_cast hnat
     have hcop_pn : p.Coprime n := (hp.coprime_iff_not_dvd).mpr (Nat.not_dvd_of_pos_of_lt (by omega) hpn)
-    haveI : Fact p.Prime := ⟨hp⟩
+    have : Fact p.Prime := ⟨hp⟩
     obtain ⟨u, v, huv⟩ := Nat.Prime.sq_add_sq (p := p) (by omega)
     have hJ : jacobiSym (n : ℤ) p = 1 := by
       have hnZ : (n : ℤ) = (2 : ℤ) * (m : ℤ) := by exact_mod_cast hnm
@@ -442,7 +441,7 @@ private lemma exists_aux_and_squares {n : ℕ} (hn_sf : Squarefree n) (hn2 : 2 �
       have h1' : Nat.Coprime 2 n := Nat.coprime_two_left.mpr hodd
       have h2' : p.Coprime n := (hp.coprime_iff_not_dvd).mpr (Nat.not_dvd_of_pos_of_lt (by omega) hpn)
       exact h1'.mul_left h2'
-    haveI : Fact p.Prime := ⟨hp⟩
+    have : Fact p.Prime := ⟨hp⟩
     obtain ⟨u, v, huv⟩ := Nat.Prime.sq_add_sq (p := p) (by omega)
     have hJ : jacobiSym (n : ℤ) p = 1 := by
       rw [jacobiSym.quadratic_reciprocity_one_mod_four' hodd hp4]
@@ -521,7 +520,7 @@ private lemma exists_aux_and_squares {n : ℕ} (hn_sf : Squarefree n) (hn2 : 2 �
       have hnat : n ∣ p + 1 := (Nat.modEq_zero_iff_dvd).mp (hadd.trans (Nat.modEq_zero_iff_dvd.mpr dvd_rfl))
       exact_mod_cast hnat
     have hcop_pn : p.Coprime n := (hp.coprime_iff_not_dvd).mpr (Nat.not_dvd_of_pos_of_lt (by omega) hpn)
-    haveI : Fact p.Prime := ⟨hp⟩
+    have : Fact p.Prime := ⟨hp⟩
     obtain ⟨u, v, huv⟩ := Nat.Prime.sq_add_sq (p := p) (by omega)
     have hJ : jacobiSym (n : ℤ) p = 1 := by
       rw [jacobiSym.quadratic_reciprocity_one_mod_four' hodd hp4]
@@ -569,7 +568,7 @@ private lemma exists_aux_and_squares {n : ℕ} (hn_sf : Squarefree n) (hn2 : 2 �
         exact (Nat.coprime_two_left.mpr hm_odd).mul_dvd_of_dvd_of_dvd h2_dvd hm_dvd
       exact_mod_cast hnat
     have hcop_pn : p.Coprime n := (hp.coprime_iff_not_dvd).mpr (Nat.not_dvd_of_pos_of_lt (by omega) hpn)
-    haveI : Fact p.Prime := ⟨hp⟩
+    have : Fact p.Prime := ⟨hp⟩
     obtain ⟨u, v, huv⟩ := Nat.Prime.sq_add_sq (p := p) (by omega)
     have hJ : jacobiSym (n : ℤ) p = 1 := by
       have hnZ : (n : ℤ) = (2 : ℤ) * (m : ℤ) := by exact_mod_cast hnm
@@ -619,12 +618,12 @@ theorem OMA.solution : OMA.R_Erdos1107_erdos_1107_variants_two_R2.H1 := by
         omega
       exact Erdos1107Legendre3Sq.legendre_three_squares_squarefree hsf hn2 hn8
     · rw [Nat.squarefree_iff_prime_squarefree] at hsf
-      push_neg at hsf
+      push Not at hsf
       obtain ⟨p, hp, hp2⟩ := hsf
       obtain ⟨m, rfl⟩ := hp2
       have hm_pos : 0 < m := by
         by_contra hm0
-        push_neg at hm0
+        push Not at hm0
         have : m = 0 := by omega
         subst this
         simp at hn0
@@ -645,8 +644,9 @@ theorem OMA.solution : OMA.R_Erdos1107_erdos_1107_variants_two_R2.H1 := by
             · exact absurd rfl hp2eq
             · exact hodd
           have hp2_mod8 : (p * p) % 8 = 1 := by
+            rw [Nat.mul_mod]
             have : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7 := by omega
-            rcases this with h | h | h | h <;> omega
+            rcases this with h | h | h | h <;> simp [h]
           set t : ℕ := (p * p) / 8
           have hp2_eq : p * p = 8 * t + 1 := by omega
           have hbad := hn a (t * (8 * b + 7) + b)
