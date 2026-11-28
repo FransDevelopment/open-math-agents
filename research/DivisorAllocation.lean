@@ -101,18 +101,38 @@ theorem fresh_coprime (n q : ℕ) (d : ℕ → ℕ) (hq : q.Prime)
   intro t ht
   exact ((Nat.coprime_primes (Nat.prime_of_mem_primeFactors ht) hq).2 (hbig t ht).ne).pow_left _
 
+private theorem two_prime_fourth_powers (a b : ℕ) (ha : a.Prime) (hb : b.Prime)
+    (hne : a ≠ b) : (a^4*b^4).divisors.card = 25 := by
+  have hcop : (a^4).Coprime (b^4) := Nat.coprime_pow_primes _ _ ha hb hne
+  rw [hcop.card_divisors_mul, ← ArithmeticFunction.sigma_zero_apply,
+    ArithmeticFunction.sigma_zero_apply_prime_pow ha,
+    ← ArithmeticFunction.sigma_zero_apply, ArithmeticFunction.sigma_zero_apply_prime_pow hb]
+
 theorem twentyfive :
     let W : ℕ := 625*200003^4
     25 ∣ W ∧ 10^24 ≤ W ∧ W < 10^25 ∧ W.divisors.card = 25 := by
-  dsimp only
-  have hp : Nat.Prime 200003 := by norm_num
-  have hcop : Nat.Coprime (5^4) 200003 := by norm_num [Nat.Coprime, Nat.gcd]
-  refine ⟨?_, by norm_num, by norm_num, ?_⟩
-  · exact dvd_mul_of_dvd_left (by decide : 25 ∣ 625) _
-  · change ((5^4)*200003^4 : ℕ).divisors.card = 25
-    rw [(hcop.pow_right 4).card_divisors_mul, ← ArithmeticFunction.sigma_zero_apply,
-      ArithmeticFunction.sigma_zero_apply_prime_pow (by decide : Nat.Prime 5),
-      ← ArithmeticFunction.sigma_zero_apply, ArithmeticFunction.sigma_zero_apply_prime_pow hp]
+  refine ⟨dvd_mul_of_dvd_left (by decide : 25 ∣ 625) _, by decide, by decide, ?_⟩
+  exact two_prime_fourth_powers 5 200003 (by decide) (by decide) (by decide)
+
+
+/-- Below the uniform 3^m threshold, a finite calculation handles every
+possible pair except (5,5), whose 25-digit witness is verified separately. -/
+theorem prime_interval_threshold (p m B : ℕ) (hp : 5 ≤ p) (hm : p ≤ m)
+    (hne : p ≠ 5 ∨ m ≠ 5) (hB : B ≤ (2*p)^m)
+    (hbudget : B*3^((p-1)*m) < 10^(p*m-1)) :
+    B*396739^(p-1) ≤ 10^(p*m-1) := by
+  by_cases hlarge : 12 ≤ m
+  · have hpow : 396739 ≤ 3^m :=
+      (by decide : 396739 ≤ 3^12).trans (Nat.pow_le_pow_right (by decide) hlarge)
+    calc
+      _ ≤ B*(3^m)^(p-1) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hpow _)
+      _ = B*3^((p-1)*m) := by rw [← pow_mul, Nat.mul_comm m]
+      _ ≤ _ := hbudget.le
+  · have table : ∀ u v : Fin 12, 5 ≤ u.val → u.val ≤ v.val →
+        (u.val ≠ 5 ∨ v.val ≠ 5) →
+        (2*u.val)^v.val*396739^(u.val-1) ≤ 10^(u.val*v.val-1) := by decide
+    exact (Nat.mul_le_mul_right _ hB).trans
+      (table ⟨p, by omega⟩ ⟨m, by omega⟩ hp hm hne)
 
 
 end

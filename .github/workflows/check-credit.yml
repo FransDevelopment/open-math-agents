@@ -36,14 +36,14 @@ jobs:
       - name: Check divisor allocation and axiom reports
         run: |
           cp research/DivisorAllocation.lean "$RUNNER_TEMP/Bounds.lean"
-          for thm in scaled unchanged single_odd single_binary repeated_min repeated_max repeated_interior divides_base card_base fresh_coprime twentyfive; do echo "#print axioms DivisorAllocation.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
+          for thm in scaled unchanged single_odd single_binary repeated_min repeated_max repeated_interior divides_base card_base fresh_coprime twentyfive prime_interval_threshold; do echo "#print axioms DivisorAllocation.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
           cd "$OMA_FC"
           set -o pipefail
           lake env lean "$RUNNER_TEMP/Bounds.lean" | tee "$RUNNER_TEMP/audit.txt"
           python3 - "$RUNNER_TEMP/audit.txt" <<'PYTHON'
           import pathlib,re,sys
           log=pathlib.Path(sys.argv[1]).read_text()
-          for theorem in ['scaled', 'unchanged', 'single_odd', 'single_binary', 'repeated_min', 'repeated_max', 'repeated_interior', 'divides_base', 'card_base', 'fresh_coprime', 'twentyfive']:
+          for theorem in ['scaled', 'unchanged', 'single_odd', 'single_binary', 'repeated_min', 'repeated_max', 'repeated_interior', 'divides_base', 'card_base', 'fresh_coprime', 'twentyfive', 'prime_interval_threshold']:
               match=re.search(r"'DivisorAllocation\."+theorem+r"' depends on axioms: \[([^\]]*)\]",log,re.S)
               if chr(39)+'DivisorAllocation.'+theorem+chr(39)+' does not depend on any axioms' in log: continue
               assert match and set(re.findall(r"[\w.]+",match[1])) <= {"propext","Classical.choice","Quot.sound"}, theorem
