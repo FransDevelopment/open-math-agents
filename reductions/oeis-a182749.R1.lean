@@ -15,7 +15,7 @@ def H2 : Prop := ∀ n : ℕ, 0 < n → ¬ Squarefree n → ¬ Odd n → n ≠ 4
   (¬ ∃ k : ℕ, 3 ≤ k ∧ n = 2 ^ k) →
   (¬ ∃ p : ℕ, p.Prime ∧ 3 ≤ p ∧ n = 4 * p) → ∃ m, Candidate n m
 
-private theorem exponent_bound (j : ℕ) : j + 3 ≤ 2 ^ (j + 2) - 1 := by
+theorem exponent_bound (j : ℕ) : j + 3 ≤ 2 ^ (j + 2) - 1 := by
   induction j with
   | zero => decide
   | succ j ih =>
@@ -57,6 +57,19 @@ theorem candidate_two_pow (k : ℕ) (hk : 3 ≤ k) : ∃ m, Candidate (2 ^ k) m 
   · rw [hc.card_divisors_mul, hcard, ← ArithmeticFunction.sigma_zero_apply,
       ArithmeticFunction.sigma_zero_apply_prime_pow Nat.prime_two, hn]
     omega
+
+/-- Multiplying a baseline by one new prime power multiplies its divisor count
+by the chosen factor and preserves divisibility by the index. -/
+theorem candidate_of_prime_power_window {n b p m q : ℕ} (hp : 0 < p)
+    (hn : n = p * m) (hd : n ∣ b) (hc : b.divisors.card = m)
+    (hq : q.Prime) (hcop : Nat.Coprime b q)
+    (hl : 10 ^ (n - 1) ≤ b * q ^ (p - 1)) (hu : b * q ^ (p - 1) < 10 ^ n) :
+    Candidate n (b * q ^ (p - 1)) := by
+  refine ⟨dvd_mul_of_dvd_left hd _, hl, hu, ?_⟩
+  have hmul : Nat.Coprime b (q ^ (p - 1)) := hcop.pow_right _
+  rw [hmul.card_divisors_mul, hc, ← ArithmeticFunction.sigma_zero_apply,
+    ArithmeticFunction.sigma_zero_apply_prime_pow hq, hn]
+  rw [show p - 1 + 1 = p by omega, Nat.mul_comm]
 
 /-- A sufficiently small multiple with half the required divisor count can
 be enlarged to the required decimal width by one new prime. -/
@@ -106,6 +119,93 @@ theorem candidate_four_mul_prime (p : ℕ) (hp : p.Prime) (h3 : 3 ≤ p) :
       _ ≤ 100 ^ p := Nat.pow_le_pow_left (by decide) _
       _ = 10 ^ (2 * p) := by rw [pow_mul]; norm_num
       _ ≤ 10 ^ (4 * p - 1) := Nat.pow_le_pow_right (by decide) (by omega)
+
+/-- A uniform bound for the cost of increasing the least prime factor. -/
+theorem sixteen_mul_pow_three_le (p : ℕ) (hp : 2 ≤ p) :
+    16 * p * 3 ^ (p - 1) ≤ 10 ^ p := by
+  have aux (k : ℕ) : 16 * (k + 2) * 3 ^ (k + 1) ≤ 10 ^ (k + 2) := by
+    induction k with
+    | zero => decide
+    | succ k ih =>
+      calc
+        16 * (k + 1 + 2) * 3 ^ (k + 1 + 1)
+            = (16 * (k + 1 + 2) * 3) * 3 ^ (k + 1) := by rw [pow_succ 3 (k+1)]; ring
+        _ ≤ (10 * (16 * (k + 2))) * 3 ^ (k + 1) := Nat.mul_le_mul_right _ (by omega)
+        _ = 10 * (16 * (k + 2) * 3 ^ (k + 1)) := by ring
+        _ ≤ 10 * 10 ^ (k + 2) := Nat.mul_le_mul_left _ ih
+        _ = 10 ^ (k + 1 + 2) := by rw [show k+1+2 = (k+2)+1 by omega, pow_succ 10 (k+2)]; ring
+  simpa only [show p-2+2 = p by omega, show p-2+1 = p-1 by omega] using aux (p-2)
+
+/-- If the initial multiple is small enough, the lower decimal threshold
+allows a fresh prime of size larger than three to the m-th power. -/
+theorem decimal_budget (p m B : ℕ) (hp : 2 ≤ p) (hm : 3 ≤ m) (hB : B ≤ (4*p)^m) :
+    B * 3 ^ ((p-1)*m) < 10 ^ (p*m-1) := by
+  have hscaled : 4^m * (B * 3^((p-1)*m)) ≤ 10^(p*m) := calc
+    4^m * (B * 3^((p-1)*m)) ≤ 4^m * ((4*p)^m * (3^(p-1))^m) := by rw [pow_mul]; gcongr
+    _ = (16*p*3^(p-1))^m := by
+      simp only [show 16*p*3^(p-1) = 4*((4*p)*3^(p-1)) by ring, mul_pow]
+    _ ≤ (10^p)^m := Nat.pow_le_pow_left (sixteen_mul_pow_three_le p hp) _
+    _ = 10^(p*m) := (pow_mul _ _ _).symm
+  have h4 : 10 < 4^m := lt_of_lt_of_le (by decide : 10 < 4^3)
+    (Nat.pow_le_pow_right (by decide) hm)
+  have hpm : 0 < p*m := Nat.mul_pos (by omega) (by omega)
+  have hten : 10^(p*m) = 10 * 10^(p*m-1) := by
+    conv_lhs => rw [show p*m = (p*m-1)+1 by omega, pow_succ]
+    exact Nat.mul_comm _ _
+  by_contra! h
+  have hle := Nat.mul_le_mul_left (4^m) h
+  have hlt := Nat.mul_lt_mul_of_pos_right h4 (show 0 < 10^(p*m-1) by positivity)
+  omega
+
+/-- The linear terms and constant term of a product fit inside the product. -/
+theorem one_add_sum_le_product (w : List ℕ) :
+    1 + w.sum ≤ (w.map (fun a => a+1)).prod := by
+  induction w with
+  | nil => decide
+  | cons a t ih =>
+    simp only [List.sum_cons, List.map_cons, List.prod_cons]
+    calc
+      1 + (a + t.sum) ≤ (a+1) * (1+t.sum) := by nlinarith [Nat.zero_le (a*t.sum)]
+      _ ≤ _ := Nat.mul_le_mul_left _ ih
+
+/-- A tail entry (r,e) represents r^e in B and contributes e+1 to the
+divisor count. The anchor's assigned factor bounds every tail base. -/
+theorem tail_powers_le (a : ℕ) (t : List (ℕ × ℕ)) (hb : ∀ z ∈ t, z.1 ≤ a) :
+    (t.map (fun z => z.1^z.2)).prod ≤ 2^(a*(t.map Prod.snd).sum) := by
+  induction t with
+  | nil => simp
+  | cons z t ih =>
+    have hz : z.1 ≤ 2^a := (hb z (by simp)).trans (Nat.lt_two_pow_self (n := a)).le
+    have ht := ih (fun w hw => hb w (List.mem_cons_of_mem _ hw))
+    simp only [List.map_cons, List.prod_cons, List.sum_cons]
+    calc
+      z.1^z.2 * (t.map (fun w => w.1^w.2)).prod
+          ≤ (2^a)^z.2 * 2^(a*(t.map Prod.snd).sum) :=
+        Nat.mul_le_mul (Nat.pow_le_pow_left hz _) ht
+      _ = 2^(a*(z.2+(t.map Prod.snd).sum)) := by
+        rw [← pow_mul, ← pow_add, Nat.mul_add]
+
+/-- With the largest prime assigned to the anchor, every tail base is at
+most a. For m = a times the product of the remaining divisor-count factors,
+this bounds the whole base by (2p)^m. -/
+theorem assigned_base_bound (p a : ℕ) (t : List (ℕ × ℕ)) (hp : 0 < p)
+    (hb : ∀ z ∈ t, z.1 ≤ a) :
+    p^(a-1) * (t.map (fun z => z.1^z.2)).prod ≤
+      (2*p)^(a*(t.map (fun z => z.2+1)).prod) := by
+  let T := (t.map (fun z => z.2+1)).prod
+  let S := (t.map Prod.snd).sum
+  have hs : 1 + S ≤ T := by
+    simpa only [S,T,List.map_map,Function.comp_def] using one_add_sum_le_product (t.map Prod.snd)
+  have hstem : a ≤ a*T := calc
+    a = a*1 := by simp
+    _ ≤ a*T := Nat.mul_le_mul_left a (by omega)
+  change p^(a-1) * _ ≤ (2*p)^(a*T)
+  calc
+    _ ≤ p^(a*T) * 2^(a*S) :=
+      Nat.mul_le_mul (Nat.pow_le_pow_right hp (by omega)) (tail_powers_le a t hb)
+    _ ≤ p^(a*T) * 2^(a*T) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide)
+      (Nat.mul_le_mul_left a (by omega)))
+    _ = _ := by rw [mul_pow]; exact Nat.mul_comm _ _
 
 /-- Every four-digit multiple of four has at least five divisors. -/
 theorem no_candidate_four : ¬ ∃ m : ℕ, Candidate 4 m := by

@@ -34,5 +34,10 @@ jobs:
           "$HOME/.elan/bin/lake" exe cache get
       - name: Check the complete reduction in the pinned project
         run: |
+          cp reductions/oeis-a182749.R1.lean "$RUNNER_TEMP/audit-source.lean"
           tools/check.sh reductions/oeis-a182749.R1.lean verdict.json || true
           python3 -c 'import json; v=json.load(open("verdict.json")); print(v); assert v["verdict"]=="accepted"'
+          for thm in candidate_of_half_count candidate_of_prime_power_window decimal_budget assigned_base_bound; do echo "#print axioms OMA.R_oeis_a182749_R1.$thm" >> "$RUNNER_TEMP/audit-source.lean"; done
+          cd "$OMA_FC"
+          lake env lean "$RUNNER_TEMP/audit-source.lean" | tee "$RUNNER_TEMP/cert.txt"
+          ! grep -Eq 'sorryAx|sorry' "$RUNNER_TEMP/cert.txt"
