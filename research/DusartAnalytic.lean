@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Tactic
 
@@ -44,7 +45,8 @@ theorem prime_interval_of_theta_error (x : ℝ) (hx : 0 < x) (hlog : 1 ≤ Real.
   have conv (z : ℝ) :
       (39 / 2000 : ℝ) * z / (Real.log x)^2 = (39 / 80 : ℝ)*z*d := by
     dsimp [d]
-    field_simp [hL.ne'] <;> ring
+    field_simp [hL.ne']
+    ring
   have upper := (abs_le.mp (herr x le_rfl)).2
   rw [conv x] at upper
   have lower := (abs_le.mp (herr y hxy)).1
@@ -70,7 +72,7 @@ theorem prime_interval_of_table_row
     ∃ q : ℕ, q.Prime ∧ x < q ∧ (q : ℝ) ≤ x * (1 + 1 / (25 * (Real.log x)^2)) := by
   have xpos : 0 < x := by linarith
   have hlog : 1 ≤ Real.log x := (Real.le_log_iff_exp_le xpos).mpr
-    (Real.exp_one_lt_three.le.trans (by linarith))
+    (by linarith [Real.exp_one_lt_three])
   apply prime_interval_of_theta_error x xpos hlog
   intro z hz
   apply (thetaRow z (hx.trans_le hz)).le.trans
@@ -81,3 +83,4 @@ end DusartAnalytic
 
 #print axioms DusartAnalytic.prime_of_theta_rise
 #print axioms DusartAnalytic.prime_interval_of_theta_error
+#print axioms DusartAnalytic.prime_interval_of_table_row
