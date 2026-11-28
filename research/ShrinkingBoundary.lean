@@ -33,7 +33,9 @@ theorem packet_mass : (∫ x : ℝ, (2 / Real.sqrt Real.pi)*Real.exp (-4*x^2)) =
 
 theorem packet_derivative (n x : ℂ) : HasDerivAt (packet n) ((-4*x)*packet n x) x := by
   have hd := (((hasDerivAt_pow 2 x).const_mul (-2 : ℂ)).cexp).const_mul n
-  convert hd using 1 <;> simp [packet] <;> ring
+  convert hd using 1 <;> try rfl
+  all_goals try norm_num [packet]
+  all_goals ring
 
 /-- Position-momentum quadrature aQ+cP in centered coordinates. -/
 def quadrature (q a c : ℂ) (f : ℂ → ℂ) (x : ℂ) :=
@@ -51,11 +53,13 @@ theorem quadrature_product (q a c d e n x : ℂ) :
     quadrature q a c (quadrature q d e (packet n)) x =
     (multiplier q a c x * multiplier q d e x - Complex.I*c*(d+4*Complex.I*e))*packet n x := by
   have hm : HasDerivAt (multiplier q d e) (d+4*Complex.I*e) x := by
-    convert (((hasDerivAt_id x).add_const q).const_mul d).add
-      ((hasDerivAt_id x).const_mul (4*Complex.I*e)) using 1 <;> simp [multiplier]
+    simpa only [mul_one] using (((hasDerivAt_id x).add_const q).const_mul d).add
+      ((hasDerivAt_id x).const_mul (4*Complex.I*e))
   have hf : quadrature q d e (packet n) = fun y => multiplier q d e y * packet n y :=
     funext (quadrature_packet q d e n)
-  rw [hf, quadrature, (hm.mul (packet_derivative n x)).deriv]
+  have hp : deriv (fun y => multiplier q d e y * packet n y) x = _ :=
+    (hm.mul (packet_derivative n x)).deriv
+  rw [hf, quadrature, hp]
   unfold multiplier
   ring
 
@@ -113,10 +117,25 @@ theorem commutator_slope (wp mass : ℝ) (hw : wp ≠ 0) (hm : 0 < mass) :
   have hn := ne_of_gt (Real.sqrt_pos.2 hm)
   have eqn : (-wp / Real.sqrt mass)*(-2*wp / Real.sqrt mass) = 2*(wp^2/mass) := by
     calc
-      _ = (2*wp^2) / (Real.sqrt mass)^2 := by field_simp; ring
-      _ = _ := by rw [hr]; ring
+      _ = (2*wp^2) / (Real.sqrt mass)^2 := by field_simp <;> ring
+      _ = _ := by rw [hr] <;> ring
   rw [eqn]
   linarith
+
+/-- Mode mass at a simple Dirichlet Bessel zero is D=2R²J₁²,
+so a frequency-four coherent packet adds precisely 1/R² to the
+second moment of the rim slope. Here j denotes J₁ at that zero. -/
+theorem rim_variance (r j : ℝ) (hr : 0 < r) (hj : j ≠ 0) :
+    ((4*j) / Real.sqrt (2*r^2*j^2))^2 / 8 = 1/r^2 := by
+  rw [div_pow, Real.sq_sqrt (by positivity)]
+  field_simp
+  <;> ring
+
+theorem initial_expectation_shift (r l : ℝ) (hr : r ≠ 0) :
+    1-2*r*l-2*r^2*(l^2+1/r^2) = embedding r l-2 := by
+  unfold embedding
+  field_simp
+  <;> ring
 
 end
 end ShrinkingBoundary

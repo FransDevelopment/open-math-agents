@@ -1,0 +1,34 @@
+# A quantum boundary state for a shrinking Einstein–Rosen cap
+
+Consider the same polarized cylinder, per unit translational Killing length, in units 8G=ℏ=1. The outgoing radiation crosses the ingoing rim b=R−T, 0≤T<R, of the retained spacelike disk. The calculations below concern the projected one-mode radiation algebra with fixed cut area. They evaluate an actual contribution to the paper’s translated-cap Hamiltonian and the corresponding geometric joint separately. The full gravitational Hamiltonian also involves the field and remaining boundary terms in (3.53b).
+
+## State on the cap and its emitted trace
+
+Set w(r)=J₀(4r), R=j₀,₁/4, and ψ=w(r)[A cos(4T)+(B/4)sin(4T)]. The classical wave in question has A=1,B=0. The metric is exp(2σ)(−dT²+dr²)+exp(2ψ)dz²+r²exp(−2ψ)dφ², σ=γ−ψ. Its reduced polarization momentum is 4rψ_T in these units, since the auxiliary energy is 2∫r(ψ_T²+ψ_r²)dr. Define I(u)=∫₀ᵘ r w(r)²dr and D=4I(R)>0. In solution labels the retained symplectic form is 4I(b) dB∧dA. On the rim the two traces w(b)cos(4T) and w(b)sin(4T)/4 have Wronskian w(b)². The outward trace carries the complementary 4∫₀ᵀ b(s)w(b(s))² ds dB∧dA. Their sum is D dB∧dA, so Q=√D A and P=√D B are a single canonical pair for the combined history. This calculation follows directly from the conserved scalar symplectic current. Counting the cap and trace as independent copies of A,B would duplicate the degrees of freedom. [Cylindrical reduction, §§II–III](https://arxiv.org/pdf/0808.2561) · [Cylindrical constraints](https://arxiv.org/pdf/gr-qc/0212125)
+
+Choose the auxiliary frequency-four vacuum displaced to q₀=√D, p₀=0. In the centered coordinate x=Q−q₀ the normalized wavefunction is g(x)=(4/π)^(1/4) exp(−2x²), with Q=x+q₀ and P=−i∂ₓ. This defines a positive state on the projected trace algebra by acting with its quadratures on this vector. For example the rim field at s is w(b_s)[Q cos(4s)+(P/4)sin(4s)]/√D; it has the original classical trace as its mean. The symmetrized connected covariance at s,t is w(b_s)w(b_t)cos(4(s−t))/(8D). The retained and emitted normalized one-particle weights are √(I(b)/I(R)) and √(1−I(b)/I(R)). These refer to the one incoming solution mode, with its phase carried in its profiles. Vacuum in the other modes, a new independent vacuum at each cut, and a full state of the edge algebra are separate prescriptions. A fixed-area external frame boost acts by exp(iη·2b); the changing metric joint requires its own angle. [Gaussian states and corner sector, §4.2](https://arxiv.org/html/2611.34924v1#S4.SS2)
+
+## The translated-cap Noether charge
+
+Use the radial embedding X_T(s)=(T,b(T)s), 0≤s≤1, and orientation dT∧dr∧dφ∧dz. The smooth deformation vector in the normal plane is ξ=∂T−(r/b)∂r. Equation (B.19) includes E=−∫Q_ξ in the reduced Hamiltonian. Equation (3.50c) gives 16πG Q_{φz}=r exp(−2σ)(∂T ξ_r−∂r ξ_T). Differentiate at fixed r before setting r=b. The result at the rim is −1−2b(∂T−∂r)σ. Integration in φ and the stated unit conventions give E=1+2b(∂T−∂r)σ. The vacuum constraints imply (∂T−∂r)γ=−b[(∂T−∂r)ψ]², hence **E=1−2bL−2b²L²**, where L=(∂T−∂r)ψ at r=b. The constant depends on the specified off-rim extension of ξ. [Covariant charge, (3.50c)](https://arxiv.org/html/2611.34924v1#S3.E50) · [Translated cut, (B.19)](https://arxiv.org/html/2611.34924v1#A2.E19)
+
+This is a symbol on the whole two-amplitude plane. With w,w′ evaluated at b, L=aQ+cP, where
+```
+a=[−4w sin(4T)−w′ cos(4T)]/√D
+c=[w cos(4T)−(w′/4)sin(4T)]/√D.
+```
+Midpoint Weyl ordering sends L² to (aQ+cP)² on the Schwartz domain. Set m=a(x+q₀)+4icx. The checked action is
+```
+Ê g = {1−2b m−2b²[m²−ic(a+4ic)]} g.
+```
+The derivative term comes from momentum acting on the first quadrature’s multiplier. It matters even on a normalized Gaussian. The analytic continuation used in the Lean derivative restricts to this ordinary Schrödinger calculation on the real line. For two cuts the commutator of their quadratures is i(a₁c₂−c₁a₂) on this state. Initially c₀=0, a₀=−w′(R)/√D and c′₀=−2w′(R)/√D. Since the Bessel zero is simple, the commutator coefficient has a positive derivative. The charge symbols themselves have Poisson bracket 4b₁b₂(1+2b₁L₁)(1+2b₂L₂)(a₁c₂−c₁a₂). For quadratic symbols the Weyl commutator divided by i equals the quantized Poisson bracket exactly; higher odd terms vanish. Thus these time-dependent embedding contributions cannot in general be replaced by commuting phases. The full (4.4) time ordering would apply to the sum of all generator terms. [Midpoint prescription, (4.4)–(4.5)](https://arxiv.org/html/2611.34924v1#S4.E4) · [Weyl product, (C.9)](https://arxiv.org/html/2611.34924v1#A3.E9)
+
+## Initial expectation and the geometric joint
+
+At T=0, L=−w′(R)Q/√D and Var(Q)=1/8. The Bessel identity I(R)=R²J₁(4R)²/2 follows by differentiating r²[J₀(4r)²+J₁(4r)²]/2. With w′(R)=−4J₁(4R), Var(L)=1/R². Thus the mean embedding charge in this state is **exactly 2 below its classical value** in the chosen units. At R≈0.6012063894 the two values are −6.61421894 and −4.61421894. This difference refers to a specified term and embedding.
+
+For the unit cap normal n=exp(−σ)∂T choose an affine ingoing k=C exp(−2σ)(∂T−∂r) with −n·k=1 at the initial rim on each solution. The positive-sign joint of (3.15a) is J=2bη, η=log(−n·k)=σ(0,R)−σ(T,b). Its angle varies with A,B, and η′=bL²+L. In fact η=∫₀ᵀ b(s)L(s)² ds + ψ(T,b)−ψ(0,R). It follows exactly, in these endpoint and orientation conventions, that E+J′=1−2η. Initially J=0, and Weyl linearity gives **(Ê+Ĵ′)g=g**. The two variance corrections cancel in this combination. This is a bookkeeping identity for the geometric charge and chosen endpoint term. The paragraph following (B.23) explains that adding an endpoint functional also shifts the canonical potential and Hamiltonian. Inserting J′ again in an already shifted H_c would count it twice. [Action and joint, (3.15a)](https://arxiv.org/html/2611.34924v1#S3.E15) · [Endpoint and embedding terms, Appendix B.3](https://arxiv.org/html/2611.34924v1#A2.SS3)
+
+## Verification boundary
+
+Lean checks the trace Wronskian, normalized split weights and Gaussian density, the Gaussian derivative, the ordered quadrature product and commutator, the reduced Komar component algebra, the action on the Gaussian, the initial joint cancellation and variance shift. The Gaussian second moment Var(Q)=1/8, the Bessel mode and its mass, Einstein constraints, symplectic-current pullback and conversion of the covariant charge to a normal-plane derivative are analytic inputs. The missing identification is the full pullback of H and Θ in (3.53b) with a compatible polarization of the gravitational boundary and edge fields. In particular the cylindrical cut has a translational Killing direction, and its closure at the axis differs from the smooth point vertex of the paper’s spherical diamond. No continuum gravitational transition amplitude or solution credit is inferred from the one-mode result.
