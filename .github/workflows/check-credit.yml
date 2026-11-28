@@ -16,7 +16,8 @@ jobs:
             tools
             statements
             reductions
-            research/Dusart*.lean
+            research/DusartAnalytic.lean
+            research/dusart
           sparse-checkout-cone-mode: false
       - name: Prepare pinned formal-conjectures
         run: |
@@ -32,18 +33,5 @@ jobs:
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           cd "$OMA_FC"
           "$HOME/.elan/bin/lake" exe cache get
-      - name: Check prime interval certificates in pinned Lean
-        run: |
-          set -euo pipefail
-          cd "$OMA_FC"
-          for src in "$GITHUB_WORKSPACE"/research/Dusart*.lean; do
-            lake env lean "$src" | tee "$RUNNER_TEMP/axioms.log"
-            python3 - "$RUNNER_TEMP/axioms.log" <<'AUDIT'
-          import pathlib,re,sys
-          text=pathlib.Path(sys.argv[1]).read_text()
-          assert "warning:" not in text and "sorry" not in text, text[-3000:]
-          reports=re.findall(r"depends on axioms:\s*\[([^\]]*)\]",text,re.S)
-          assert reports or "does not depend on any axioms" in text
-          for report in reports: assert set(re.findall(r"[\w.]+",report)) <= {"propext","Classical.choice","Quot.sound"}, report
-          AUDIT
-          done
+      - name: Certify finite range, analytic implication and assembly
+        run: bash research/dusart/check_dusart.sh

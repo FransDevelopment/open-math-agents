@@ -1,0 +1,20 @@
+
+/-- The explicit theta estimate is the sole premise for the full interval. -/
+theorem dusart_of_theta_table
+    (row : ∀ z : ℝ, 7713133853 < z →
+      |Chebyshev.theta z - z| < (1/100 : ℝ)*z/(Real.log z)^2) :
+    OMA.R_oeis_a182749_R1.H2 := by
+  intro x hx
+  by_cases h : x < 7713133854
+  · exact DusartFinite.finite_interval x hx.le h
+  · exact DusartAnalytic.prime_interval_of_table_row row x (by linarith)
+
+/-- Schoenfield's conjecture, conditional on the single published theta row. -/
+theorem schoenfield_of_theta_table
+    (row : ∀ z : ℝ, 7713133853 < z →
+      |Chebyshev.theta z - z| < (1/100 : ℝ)*z/(Real.log z)^2) :
+    type_of% @OMA.S_oeis_a182749.main :=
+  OMA.R_oeis_a182749_R1.schoenfield_of_dusart (dusart_of_theta_table row)
+
+#print axioms dusart_of_theta_table
+#print axioms schoenfield_of_theta_table

@@ -1,0 +1,103 @@
+import Mathlib
+
+set_option maxRecDepth 65536
+set_option maxHeartbeats 4000000
+
+namespace DusartFinite
+
+def Window (x : ℝ) : Prop :=
+  ∃ q : ℕ, q.Prime ∧ x < q ∧ (q : ℝ) ≤ x * (1 + 1 / (25 * (Real.log x)^2))
+
+def Range (a b : ℕ) : Prop := ∀ x : ℝ, a ≤ x → x < b → Window x
+
+theorem join {a b c : ℕ} (hl : Range a b) (hr : Range b c) : Range a c := by
+  intro x ha hc
+  by_cases h : x < (b : ℝ)
+  · exact hl x ha h
+  · exact hr x (le_of_not_gt h) hc
+
+def valid (stop gap a : ℕ) : List ℕ → Bool
+  | [] => decide (stop ≤ a)
+  | q :: qs => decide ((1 < q ∧ q ≤ 88000^2 ∧ q.Coprime DusartPrimeCert.modulus) ∧ q ≤ a + gap) && valid stop gap q qs
+
+private theorem witness (stop gap : ℕ) (qs : List ℕ) (a : ℕ)
+    (hc : valid stop gap a qs = true) (x : ℝ) (ha : a ≤ x) (hs : x < stop) :
+    ∃ q : ℕ, q.Prime ∧ x < q ∧ (q : ℝ) ≤ x + gap := by
+  induction qs generalizing a with
+  | nil =>
+    have h : stop ≤ a := of_decide_eq_true hc
+    have h' : (stop : ℝ) ≤ a := by exact_mod_cast h
+    linarith
+  | cons q qs ih =>
+    simp only [valid, Bool.and_eq_true, decide_eq_true_eq] at hc
+    by_cases h : x < (q : ℝ)
+    · have hq : (q : ℝ) ≤ a + (gap : ℝ) := by exact_mod_cast hc.1.2
+      exact ⟨q, DusartPrimeCert.prime_cert q hc.1.1.1 hc.1.1.2.1 hc.1.1.2.2, h, by linarith⟩
+    · exact ih q hc.2 (le_of_not_gt h)
+
+private theorem log_anchor : Real.log 400000 ≤ 129/10 := by
+  have he : (271828 / 100000 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  have hp : (400000 : ℝ)^10 < (Real.exp 1)^129 :=
+    lt_of_lt_of_le (by norm_num : (400000 : ℝ)^10 < (271828/100000 : ℝ)^129)
+      (pow_le_pow_left₀ (by norm_num) he 129)
+  have h := Real.log_lt_log (by positivity) hp
+  rw [Real.log_pow, Real.log_pow, Real.log_exp] at h
+  norm_num at h ⊢
+  linarith
+
+/-- The integer budget is checked at the worst endpoints of each band.
+Concavity bounds log x by the tangent based at 400000. -/
+theorem certified_band (a stop gap : ℕ) (qs : List ℕ) (hc : valid stop gap a qs = true)
+    (hbudget : 25 * gap * (4760000+stop)^2 ≤ a * 400000^2)
+    (ha : 396738 ≤ a) : Range a stop := by
+  intro x hax hxs
+  have hstart : (396738 : ℝ) ≤ a := by exact_mod_cast ha
+  have xpos : 0 < x := by linarith
+  have hlog : 0 < Real.log x := Real.log_pos (by linarith)
+  have tangent := Real.log_le_sub_one_of_pos (div_pos xpos (by norm_num : (0:ℝ)<400000))
+  rw [Real.log_div xpos.ne' (by norm_num)] at tangent
+  have hL : Real.log x ≤ (4760000+(stop:ℝ))/400000 := by linarith [log_anchor]
+  have hs : (Real.log x)^2 ≤ ((4760000+(stop:ℝ))/400000)^2 :=
+    pow_le_pow_left₀ hlog.le hL 2
+  have cast_budget : 25*(gap:ℝ)*(4760000+(stop:ℝ))^2 ≤ (a:ℝ)*400000^2 := by
+    exact_mod_cast hbudget
+  have hb : (gap:ℝ) * (25*((4760000+(stop:ℝ))/400000)^2) ≤ a := by
+    linarith only [cast_budget]
+  have hsmall : (gap:ℝ) * (25*(Real.log x)^2) ≤ x := calc
+    _ ≤ (gap:ℝ) * (25*((4760000+(stop:ℝ))/400000)^2) := by gcongr
+    _ ≤ x := hb.trans hax
+  have hwidth := (le_div_iff₀ (by positivity : 0 < 25*(Real.log x)^2)).mpr hsmall
+  obtain ⟨q,hp,hl,hu⟩ := witness stop gap qs a hc x hax hxs
+  refine ⟨q,hp,hl,hu.trans ?_⟩
+  calc x + (gap:ℝ) ≤ x + x/(25*(Real.log x)^2) := by linarith only [hwidth]
+       _ = _ := by ring
+
+/-- A single uniform logarithmic bound suffices for the later finite bands. -/
+theorem certified_large_band (a stop gap : ℕ) (qs : List ℕ)
+    (hc : valid stop gap a qs = true) (hbudget : 25 * gap * 23^2 ≤ a)
+    (bounds : 396738 ≤ a ∧ stop ≤ 7713133854) : Range a stop := by
+  intro x hax hxs
+  have ha : (396738 : ℝ) ≤ a := by exact_mod_cast bounds.1
+  have ht : (stop : ℝ) ≤ 7713133854 := by exact_mod_cast bounds.2
+  have xpos : 0 < x := by linarith
+  have hlog : 0 < Real.log x := Real.log_pos (by linarith)
+  have he : (27/10:ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  have hp : (7713133854:ℝ) < Real.exp (23:ℝ) := by
+    have h := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 27/10) he 23
+    rw [← Real.exp_nat_mul] at h
+    norm_num at h
+    linarith
+  have hL : Real.log x < 23 := (Real.log_lt_iff_lt_exp xpos).mpr ((hxs.trans_le ht).trans hp)
+  have hs : (Real.log x)^2 ≤ (23:ℝ)^2 := pow_le_pow_left₀ hlog.le hL.le 2
+  have hb : (gap:ℝ)*(25*23^2) ≤ a := by
+    have hh : 25*(gap:ℝ)*23^2 ≤ a := by exact_mod_cast hbudget
+    linarith only [hh]
+  have hsmall : (gap:ℝ)*(25*(Real.log x)^2) ≤ x := calc
+    _ ≤ (gap:ℝ)*(25*23^2) := by gcongr
+    _ ≤ x := hb.trans hax
+  have hwidth := (le_div_iff₀ (by positivity : 0 < 25*(Real.log x)^2)).mpr hsmall
+  obtain ⟨q,hq,hl,hu⟩ := witness stop gap qs a hc x hax hxs
+  refine ⟨q,hq,hl,hu.trans ?_⟩
+  calc x + (gap:ℝ) ≤ x + x/(25*(Real.log x)^2) := by linarith only [hwidth]
+       _ = _ := by ring
+

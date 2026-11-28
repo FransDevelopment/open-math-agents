@@ -1,0 +1,45 @@
+import Mathlib
+
+namespace DusartPrimeCert
+
+/-- Every integer in (a,b] divides M. -/
+def Covers (M a b : ℕ) : Prop := ∀ d, a < d → d ≤ b → d ∣ M
+
+theorem cover_join {M a b c : ℕ} (lo : Covers M a b) (hi : Covers M b c) :
+    Covers M a c := by
+  intro d ha hc
+  by_cases h : d ≤ b
+  · exact lo d ha h
+  · exact hi d (by omega) hc
+
+def checkBlock (M a : ℕ) : ℕ → Bool
+  | 0 => true
+  | n + 1 => decide (M % (a+n+1) = 0) && checkBlock M a n
+
+theorem cover_of_check (M a n : ℕ) (h : checkBlock M a n = true) :
+    Covers M a (a+n) := by
+  induction n with
+  | zero =>
+    intro d ha hd
+    omega
+  | succ n ih =>
+    simp only [checkBlock, Bool.and_eq_true, decide_eq_true_eq] at h
+    intro d ha hd
+    by_cases hdn : d ≤ a+n
+    · exact ih h.2 d ha hdn
+    · have he : d = a+n+1 := by omega
+      rw [he]
+      exact Nat.dvd_of_mod_eq_zero h.1
+
+theorem prime_of_coprime {q B M : ℕ} (hq : 1 < q) (hsize : q ≤ B^2)
+    (hcover : Covers M 0 B) (hc : q.Coprime M) : q.Prime := by
+  by_contra h
+  have hsq := Nat.minFac_sq_le_self (by omega : 0 < q) h
+  have hqmin := Nat.minFac_prime (by omega : q ≠ 1)
+  have hle : q.minFac ≤ B := by
+    by_contra! hgt
+    have hdiff := mul_self_lt_mul_self (Nat.zero_le B) hgt
+    simp only [pow_two] at hsize hsq
+    omega
+  exact (Nat.not_coprime_of_dvd_of_dvd hqmin.one_lt (Nat.minFac_dvd q)
+    (hcover _ hqmin.pos hle)) hc
