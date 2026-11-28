@@ -48,7 +48,7 @@ private lemma exp_range_sum_orthogonality {H : ℕ} (hH : 0 < H) (m : ℤ) :
       intro k _
       have hexp : -2 * Real.pi * Complex.I * ((k : ℂ) * (((H : ℤ) * q : ℤ) : ℂ) / (H : ℂ)) =
           ((-(k : ℤ) * q : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
-        push_cast; field_simp [hHne]; ring
+        push_cast; field_simp [hHne]
       rw [hexp, Complex.exp_int_mul_two_pi_mul_I]
     rw [Finset.sum_congr rfl hterm]
     simp
@@ -69,7 +69,7 @@ private lemma exp_range_sum_orthogonality {H : ℕ} (hH : 0 < H) (m : ℤ) :
       have hmul : (m : ℂ) = (H : ℂ) * ((-q : ℤ) : ℂ) := by
         have h1' : (m : ℂ) / (H : ℂ) = -(q : ℂ) := by linear_combination -hdiv
         have h2' : (m : ℂ) = -(q : ℂ) * (H : ℂ) := (div_eq_iff hHne).mp h1'
-        push_cast; linarith
+        push_cast; rw [h2']; ring
       have hmul_int : m = (H : ℤ) * (-q) := by exact_mod_cast hmul
       exact hdvd ⟨-q, hmul_int⟩
     have hsum_eq : ∑ k ∈ Finset.range H,
@@ -85,7 +85,7 @@ private lemma exp_range_sum_orthogonality {H : ℕ} (hH : 0 < H) (m : ℤ) :
       rw [← Complex.exp_nat_mul]
       have hexp : (H : ℂ) * (-2 * Real.pi * Complex.I * ((m : ℂ) / (H : ℂ))) =
           ((-m : ℤ) : ℂ) * (2 * Real.pi * Complex.I) := by
-        push_cast; field_simp [hHne]; ring
+        push_cast; field_simp [hHne]
       rw [hexp, Complex.exp_int_mul_two_pi_mul_I]
     rw [hζH, sub_self, zero_div]
 
@@ -102,6 +102,7 @@ private lemma no_wraparound_iff {H p₁ p₂ p₃ p₄ : ℕ} (hH : 0 < H)
     have hq_lt : q < 1 := by nlinarith
     have hq_gt : -1 < q := by nlinarith
     have hq0 : q = 0 := by omega
+    rw [hq0, mul_zero] at hq
     omega
   · intro h
     have h0 : ((p₁ : ℤ) + (p₂ : ℤ)) - ((p₃ : ℤ) + (p₄ : ℤ)) = 0 := by omega
@@ -204,8 +205,10 @@ private lemma l4_parseval_identity {H : ℕ} (hH : 0 < H) (P_H : Finset ℕ)
     rw [← Finset.mul_sum, exp_range_sum_orthogonality hH]
     have hq' : q.1 ∈ P_H ∧ q.2.1 ∈ P_H ∧ q.2.2.1 ∈ P_H ∧ q.2.2.2 ∈ P_H := by
       simpa only [Q, Finset.mem_product] using hq
-    rw [no_wraparound_iff hH (hP_ub _ hq'.1) (hP_ub _ hq'.2.1) (hP_ub _ hq'.2.2.1) (hP_ub _ hq'.2.2.2)]
-    split_ifs <;> ring
+    have hiff := no_wraparound_iff hH (hP_ub _ hq'.1) (hP_ub _ hq'.2.1) (hP_ub _ hq'.2.2.1) (hP_ub _ hq'.2.2.2)
+    by_cases heq : q.1 + q.2.1 = q.2.2.1 + q.2.2.2
+    · rw [if_pos (hiff.mpr heq), if_pos heq]; ring
+    · rw [if_neg (fun hd => heq (hiff.mp hd)), if_neg heq]; ring
   rw [Finset.sum_congr rfl hinner, ← Finset.sum_filter, ← Finset.mul_sum]
   congr 1
   refine Finset.sum_congr rfl fun q _ => ?_
@@ -276,7 +279,7 @@ theorem main : H1 → H2 → OMA.R_Erdos67_erdos_67_variants_complex_R1_H2_R1_H1
     have h1 : (1 : ℝ) / (p : ℝ) ≤ 1 / (δ * (H : ℝ) / 2) :=
       one_div_le_one_div_of_le (by positivity) hlb
     have h2 : (1 : ℝ) / (δ * (H : ℝ) / 2) = 2 / (δ * (H : ℝ)) := by
-      field_simp [hδ_pos.ne', hH_r_pos.ne']; ring
+      field_simp [hδ_pos.ne', hH_r_pos.ne']
     linarith
   rw [l4_parseval_identity hH_pos P_H hp_ub]
   let Q_eq : Finset (ℕ × ℕ × ℕ × ℕ) :=
@@ -308,6 +311,6 @@ theorem main : H1 → H2 → OMA.R_Erdos67_erdos_67_variants_complex_R1_H2_R1_H1
     _ ≤ (H : ℝ) * ((C * (H : ℝ) ^ 3 / Real.log (H : ℝ) ^ 4) * (16 / (δ ^ 4 * (H : ℝ) ^ 4))) := by
         gcongr
     _ = (16 * C / δ ^ 4) / Real.log (H : ℝ) ^ 4 := by
-        field_simp [hH_r_pos.ne', hδ_pos.ne', hlogH_pos.ne']; ring
+        field_simp [hH_r_pos.ne', hδ_pos.ne', hlogH_pos.ne']
 
 end OMA.R_Erdos67_erdos_67_variants_complex_R1_H2_R1_H1_R1_H3_R1
