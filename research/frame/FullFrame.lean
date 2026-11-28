@@ -67,6 +67,36 @@ theorem energy_tail {ι : Type*} (s : Finset ι) (w E reject : ι → ℝ) (gap 
   have H := mul_le_mul_of_nonneg_left (h i hi) (hw i hi)
   nlinarith only [H]
 
+/-- In a chain with one transported conserved spectral cut, every
+intermediate application collapses to the one transported projection. -/
+theorem collapse_cuts {X : Type*} (P U : ℕ → X → X) (x y : ℕ → X)
+    (hid : ∀ n v, P n (P n v) = P n v)
+    (hU : ∀ n v, U n (P n v) = P (n+1) (U n v))
+    (hx : ∀ n, x (n+1) = U n (x n))
+    (hy : ∀ n, y (n+1) = P (n+1) (U n (y n)))
+    (hi : y 0 = P 0 (x 0)) (m : ℕ) : y m = P m (x m) := by
+  induction m with
+  | zero => exact hi
+  | succ n ih => rw [hy, ih, hU, hid, hx]
+
+/-- Control on finite-dimensional blocks plus uniform tail tightness
+implies strong convergence on the tested vector. -/
+theorem blocks_and_tails {E : Type*} [NormedAddCommGroup E]
+    (P : ℕ → E → E) (u : ℕ → E) (v : E)
+    (hblock : ∀ k, Tendsto (fun n => P k (u n)) atTop (𝓝 (P k v)))
+    (htail : ∀ ε : ℝ, 0 < ε → ∃ k, ‖v-P k v‖ < ε ∧
+        ∀ᶠ n in atTop, ‖u n-P k (u n)‖ < ε) : Tendsto u atTop (𝓝 v) := by
+  apply Metric.tendsto_nhds.2
+  intro ε he
+  obtain ⟨k,hv,hu⟩ := htail (ε/3) (by linarith)
+  have hb := Metric.tendsto_nhds.1 (hblock k) (ε/3) (by linarith)
+  filter_upwards [hu,hb] with n hn hm
+  have h1 := dist_triangle (u n) (P k (u n)) v
+  have h2 := dist_triangle (P k (u n)) (P k v) v
+  rw [dist_comm (P k v) v] at h2
+  simp only [dist_eq_norm] at h1 h2 hm ⊢
+  linarith
+
 end FullFrame
 #print axioms FullFrame.action_difference
 #print axioms FullFrame.cartan_all_directions
@@ -76,3 +106,5 @@ end FullFrame
 #print axioms FullFrame.dressed_evolution
 #print axioms FullFrame.transported_projector
 #print axioms FullFrame.energy_tail
+#print axioms FullFrame.collapse_cuts
+#print axioms FullFrame.blocks_and_tails
