@@ -1,7 +1,7 @@
-name: Check effective A182749 families and shrinking-cap commutators
+name: Check ten thousand indices and the positive-time charge
 on:
   push:
-    branches: [research/effective-primes-and-cap]
+    branches: [research/ten-thousand-and-half-cap]
 permissions:
   contents: read
 jobs:
@@ -38,8 +38,12 @@ jobs:
         run: |
           cp ../research/effective/CapGenerator.lean .
           set -euo pipefail
-          lake env lean CapGenerator.lean | tee "$RUNNER_TEMP/cap"
+          mkdir -p .lake/build/lib/lean
+          lake env lean -o .lake/build/lib/lean/CapGenerator.olean CapGenerator.lean | tee "$RUNNER_TEMP/cap"
           python3 ../research/effective/audit.py "$RUNNER_TEMP/cap" CapGenerator.lean
+          cp ../research/effective/PositiveCut.lean .
+          lake env lean -o .lake/build/lib/lean/PositiveCut.olean PositiveCut.lean | tee "$RUNNER_TEMP/positive"
+          python3 ../research/effective/audit.py "$RUNNER_TEMP/positive" PositiveCut.lean
       - name: Extract and check elementary Chebyshev estimates
         id: analytic
         continue-on-error: true
@@ -104,11 +108,11 @@ jobs:
           mkdir -p "$lib/OMAStatements" "$lib/OMAReductions" OMAStatements OMAReductions
           cp ../statements/oeis-a182749.lean OMAStatements/S_oeis_a182749.lean
           cp ../reductions/oeis-a182749.R1.lean OMAReductions/R_oeis_a182749_R1.lean
-          cp ../research/effective/Effective*.lean .
-          for m in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1 EffectiveFamilies EffectiveAssembly EffectivePrefix; do
+          cp ../research/effective/Effective*.lean ../research/effective/TenThousand.lean .
+          for m in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1 EffectiveFamilies EffectiveAssembly EffectivePrefix TenThousand; do
             lake env lean -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/${m##*/}.log"
           done
-          for m in EffectiveFamilies EffectiveAssembly EffectivePrefix; do
+          for m in EffectiveFamilies EffectiveAssembly EffectivePrefix TenThousand; do
             python3 ../research/effective/audit.py "$RUNNER_TEMP/$m.log" "$m.lean"
           done
           test '${{ steps.cap.outcome }}' = success
