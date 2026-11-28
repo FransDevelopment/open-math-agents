@@ -23,7 +23,7 @@ private def H {K : Type*} [Field K] (s : K) : K := 2-3*s/2+s^2/5
 private def E {K : Type*} [Field K] (z : K) : K := 1+z+z^2/2+z^3/6+z^4/24+z^5/120
 private def S (i : ℕ) : ℚ := (121/100)^2*(1-((i:ℚ)/64)^2)
 private def weight (i : ℕ) : ℚ := H (S i)*E (2-S i/2)
-private def grid (i : ℕ) : ℝ := (i:ℝ)/64
+private noncomputable def grid (i : ℕ) : ℝ := (i:ℝ)/64
 
 private theorem certificate : (19/2:ℚ) <
     (12/5) * ((∑ i ∈ Finset.range 64, weight i)/64) := by decide +kernel
@@ -61,7 +61,7 @@ private theorem point {s v A U : ℝ} (hs : 0 ≤ s) (hv : s ≤ v) (hmax : v �
   nlinarith only [h]
 
 def radial (x t : ℝ) := x^2*(1-t^2)
-def exteriorIntegrand (A U : ℝ → ℝ) (x t : ℝ) :=
+noncomputable def exteriorIntegrand (A U : ℝ → ℝ) (x t : ℝ) :=
   Real.exp (2*A (radial x t))*(-2*A (radial x t)+radial x t*(U (radial x t))^2)
 
 /-- The numerical integral estimate, given the first alternating Bessel bounds. -/
@@ -72,7 +72,7 @@ theorem exterior_of_taylor (A U : ℝ → ℝ) (x : ℝ) (hl : 6/5 ≤ x) (hu : 
   let f := exteriorIntegrand A U x
   have step (i : ℕ) (hi : i < 64) : (∫ t in grid i..grid (i+1), f t) ≤ -(weight i:ℝ)/64 := by
     have h' : (i:ℝ) + 1 ≤ 64 := by exact_mod_cast (show i+1 ≤ 64 by omega)
-    have hab : grid i ≤ grid (i+1) := by simp [grid]
+    have hab : grid i ≤ grid (i+1) := by simp only [grid,Nat.cast_add,Nat.cast_one]; linarith
     have h := intervalIntegral.integral_mono_on hab (hint i hi)
       (intervalIntegrable_const (c := -(weight i:ℝ))) (fun t ht' => by
         have ht0 : 0 ≤ t := (show 0 ≤ grid i by dsimp [grid]; positivity).trans ht'.1
@@ -89,14 +89,19 @@ theorem exterior_of_taylor (A U : ℝ → ℝ) (x : ℝ) (hl : 6/5 ≤ x) (hu : 
         obtain ⟨ha,hu0,hu'⟩ := ht _ hs0 (hs.trans hv)
         have hb := point hs0 hs hv ha hu0 hu'
         simpa [f,exteriorIntegrand,weight,H,E] using hb)
-    rw [intervalIntegral.integral_const] at h
-    simpa [grid,smul_eq_mul,mul_comm,div_eq_mul_inv] using h
+    have delta : grid (i+1)-grid i = 1/64 := by simp only [grid,Nat.cast_add,Nat.cast_one]; ring
+    rw [intervalIntegral.integral_const,delta,smul_eq_mul] at h
+    convert h using 1 <;> ring
   have hsum := Finset.sum_le_sum (s := Finset.range 64) (fun i hi => step i (Finset.mem_range.mp hi))
   rw [intervalIntegral.sum_integral_adjacent_intervals hint] at hsum
   have hi : (∫ t in (0:ℝ)..1, f t) ≤ -((∑ i ∈ Finset.range 64, weight i : ℚ):ℝ)/64 := by
-    simpa [grid,Finset.sum_div,Finset.sum_neg_distrib] using hsum
+    rw [← Finset.sum_div,Finset.sum_neg_distrib] at hsum
+    simpa [grid] using hsum
   have hcert : (19/2:ℝ) < (12/5)*(((∑ i ∈ Finset.range 64, weight i : ℚ):ℝ)/64) := by
-    exact_mod_cast certificate
+    have hq : ((19/2:ℚ):ℝ) < (((12/5:ℚ)*((∑ i ∈ Finset.range 64, weight i)/64):ℚ):ℝ) :=
+      Rat.cast_lt.mpr certificate
+    push_cast at hq ⊢
+    exact hq
   have hneg : (∫ t in (0:ℝ)..1, f t) ≤ 0 := by linarith
   have hmul := mul_le_mul_of_nonpos_right (show (12/5:ℝ) ≤ 2*x by linarith) hneg
   change 2*x*(∫ t in (0:ℝ)..1, f t) < -(19/2:ℝ)

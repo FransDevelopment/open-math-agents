@@ -1,16 +1,9 @@
 import Bounds
+import BesselSeries
 
 namespace CapBessel
 open MeasureTheory Filter
 open scoped Topology BigOperators
-
-/-- Coefficients before the alternating sign in the normalized Bessel series.
-The argument s is the square of the Bessel argument. -/
-def coeff (j : ℕ) (s : ℝ) : ℕ → ℝ
-  | 0 => 1
-  | k+1 => coeff j s k * (s/4 / (((k:ℝ)+1)*((k:ℝ)+1+j)))
-
-def profile (j : ℕ) (s : ℝ) : ℝ := ∑' k : ℕ, (-1:ℝ)^k * coeff j s k
 
 private theorem ratio {s : ℝ} (hs : s ≤ 3/2) (j k : ℕ) :
     s/4 / (((k:ℝ)+1)*((k:ℝ)+1+j)) ≤ 3/8 := by
@@ -58,7 +51,7 @@ theorem taylor {s : ℝ} (hs : 0 ≤ s) (hm : s ≤ 3/2) :
   norm_num [Finset.sum_range_succ, coeff] at h0 h1 h2
   exact ⟨by linarith,by linarith,by nlinarith⟩
 
-private def clip (s : ℝ) := max 0 (min s (3/2))
+private noncomputable def clip (s : ℝ) := max 0 (min s (3/2))
 
 private theorem clip_mem (s : ℝ) : 0 ≤ clip s ∧ clip s ≤ 3/2 :=
   ⟨le_max_left _ _,max_le (by norm_num) (min_le_right _ _)⟩

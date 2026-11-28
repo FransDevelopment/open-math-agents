@@ -111,6 +111,18 @@ theorem finite_pairing {ι : Type*} (s : Finset ι) (V : ι → ι → ℝ) (p :
   rw [swap] at htwo
   linarith only [htwo, rows V hr, rows (fun i j => V j i) hc]
 
+/-- The metric quadratic action after a=r exp(-2ψ)w differs from the
+regular Jacobi action by this time and radial divergence. These terms
+must also be integrated at a moving endpoint. -/
+theorem action_divergence (r pt pr ptt prr w wt wr : ℝ) (hr : 0 < r)
+    (hbg : ptt-prr=pr/r) :
+    r/2*((wt-2*pt*w)^2-(wr+(1/r-2*pr)*w)^2) =
+      r/2*(wt^2-wr^2+(4*(pt^2-pr^2)+4*pr/r-1/r^2)*w^2) +
+      (-r*ptt*w^2-2*r*pt*w*wt+(pr+r*prr)*w^2+2*(r*pr-1/2)*w*wr) := by
+  rw [show ptt=prr+pr/r by linarith]
+  field_simp [hr.ne']
+  <;> ring
+
 end Transverse
 #print axioms Transverse.sinh_curve_jet
 #print axioms Transverse.jacobi_solution
@@ -120,3 +132,4 @@ end Transverse
 #print axioms Transverse.stream_metric_mode
 #print axioms Transverse.axis_metric_slope
 #print axioms Transverse.finite_pairing
+#print axioms Transverse.action_divergence

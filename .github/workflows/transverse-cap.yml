@@ -34,7 +34,9 @@ jobs:
           lib=.lake/build/lib/lean
           mkdir -p "$lib"
           result=0
-          for module in Transverse Bounds BesselProfiles; do
+          cp ../research/transverse-cap/BesselSeries.lean .
+          lake env lean -o "$lib/BesselSeries.olean" BesselSeries.lean
+          for module in Transverse Bounds BesselProfiles RootBracket; do
             cp "../research/transverse-cap/$module.lean" .
             if lake env lean -o "$lib/$module.olean" "$module.lean" | tee "$RUNNER_TEMP/$module.log"; then
               python3 ../research/effective/audit.py "$RUNNER_TEMP/$module.log" "$module.lean" || result=1

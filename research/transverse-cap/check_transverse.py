@@ -1,7 +1,8 @@
 """Replay the two local transverse responses using only Python and libm."""
 from ctypes import CDLL, c_double
 from ctypes.util import find_library
-from math import cos, exp, pi, sin, sqrt
+from cmath import exp as complex_exp
+from math import cos, exp, log, pi, sin, sqrt
 
 
 libm = CDLL(find_library("m"))
@@ -53,9 +54,40 @@ def exact_vector(t, r):
     return -2*exp(2*libm.j0(4*r)*cos(4*t))*libm.j1(4*r)*sin(4*t)
 
 
+def moving_side_test(R):
+    T = R/2
+    def root(n):
+        center = (n+0.25)*pi
+        lo, hi = center-0.25, center+0.25
+        sign = libm.j1(lo)
+        assert sign*libm.j1(hi) < 0
+        for _ in range(52):
+            mid = (lo+hi)/2
+            if sign*libm.j1(mid) > 0:
+                lo = mid
+            else:
+                hi = mid
+        return (lo+hi)/2
+    def weight(t):
+        b = R-t
+        return b*(-4*libm.j1(4*b)*cos(4*t)+4*libm.j0(4*b)*sin(4*t))-0.5
+    target = (-libm.j0(4*(R-T))*cos(4*T)-0.5*log(R/(R-T)))/(4*R)
+    assert abs(target-integrate(lambda t: weight(t)/(R-t),0,T)/(4*R)) < 1e-12
+    for i,j in [(18,31),(65,89),(144,197)]:
+        ji, jj = root(i), root(j)
+        def dephased(t):
+            b = R-t
+            mode_product = libm.j1(ji*b/R)*libm.j1(jj*b/R)/(R**2*abs(libm.j0(ji)*libm.j0(jj)))
+            return weight(t)*mode_product*complex_exp(1j*((ji+jj)*(t/R-1)+1.5*pi))
+        found = integrate(dephased,0,T,8192)
+    assert abs(found-target) < 0.004
+    print(f"Null-side pair limit {target:.9f}; last free-mode sample {found:.9f}")
+
+
 if __name__ == "__main__":
     R = first_zero()/4
     T = R/2
+    moving_side_test(R)
     exact = -4*exp(2*cos(4*T))*sin(4*T)
     free = free_slope(T)
     h = 1e-5
