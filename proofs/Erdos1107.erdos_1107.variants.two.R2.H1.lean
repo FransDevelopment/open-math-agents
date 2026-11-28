@@ -31,7 +31,7 @@ private lemma nearest_int_sq_bound (a : ℤ) {d : ℕ} (hd : 0 < d) :
   have hdZ : (0 : ℤ) < (d : ℤ) := Nat.cast_pos.mpr hd
   set q : ℤ := a / (d : ℤ)
   set r : ℤ := a % (d : ℤ)
-  have hqr : (d : ℤ) * q + r = a := Int.ediv_add_emod a (d : ℤ)
+  have hqr : (d : ℤ) * q + r = a := Int.mul_ediv_add_emod a (d : ℤ)
   have hr0 : 0 ≤ r := Int.emod_nonneg a (ne_of_gt hdZ)
   have hrd : r < (d : ℤ) := Int.emod_lt_of_pos a hdZ
   by_cases h2r : 2 * r ≤ (d : ℤ)
@@ -115,7 +115,7 @@ private lemma davenport_cassels (n : ℕ) :
 
 private lemma sqrt_sq_lt_of_squarefree {m : ℕ} (hm : Squarefree m) (hm1 : 1 < m) :
     Nat.sqrt m ^ 2 < m := by
-  have hle : Nat.sqrt m ^ 2 ≤ m := Nat.sqrt_le m
+  have hle : Nat.sqrt m ^ 2 ≤ m := by simpa [sq] using Nat.sqrt_le m
   refine lt_of_le_of_ne hle ?_
   intro heq
   have hdvd : Nat.sqrt m * Nat.sqrt m ∣ m := by
@@ -195,7 +195,8 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
         (((a : ℤ) * (p₂.1 : ℤ) - (p₂.2.1 : ℤ) : ℤ) : ZMod n) = 0 := sub_eq_zero.mpr h1
     have hcast : ((a : ℤ) * x - y : ℤ) =
         ((a : ℤ) * (p₁.1 : ℤ) - (p₁.2.1 : ℤ)) - ((a : ℤ) * (p₂.1 : ℤ) - (p₂.2.1 : ℤ)) := by
-      dsimp only [x, y]; ring
+      show ((a : ℤ) * ((p₁.1 : ℤ) - (p₂.1 : ℤ)) - ((p₁.2.1 : ℤ) - (p₂.2.1 : ℤ)) : ℤ) = _
+      ring
     rw [hcast, Int.cast_sub]
     exact hsub
   have hfeq2 : (((y - β * z : ℤ)) : ZMod a) = 0 := by
@@ -205,7 +206,8 @@ private lemma pigeonhole_ternary {a n : ℕ} (ha1 : 1 < a) (hn1 : 1 < n)
         (((p₂.2.1 : ℤ) - β * (p₂.2.2 : ℤ) : ℤ) : ZMod a) = 0 := sub_eq_zero.mpr h2
     have hcast : (y - β * z : ℤ) =
         ((p₁.2.1 : ℤ) - β * (p₁.2.2 : ℤ)) - ((p₂.2.1 : ℤ) - β * (p₂.2.2 : ℤ)) := by
-      dsimp only [y, z]; ring
+      show (((p₁.2.1 : ℤ) - (p₂.2.1 : ℤ)) - β * ((p₁.2.2 : ℤ) - (p₂.2.2 : ℤ)) : ℤ) = _
+      ring
     rw [hcast, Int.cast_sub]
     exact hsub
   have hdvd_n1 : (n : ℤ) ∣ (a : ℤ) * x - y :=
@@ -271,7 +273,7 @@ private lemma dvd_sq_sub_of_jacobi_eq_one {p n : ℕ} (hp : p.Prime)
   refine ⟨(r.val : ℤ), ?_⟩
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   have h1 : (((r.val : ℤ) ^ 2 - (n : ℤ) : ℤ) : ZMod p) = (r : ZMod p) ^ 2 - ((n : ℤ) : ZMod p) := by
-    simp [ZMod.natCast_zmod_val]
+    simp
   rw [h1, sq, ← hr, sub_self]
 
 private lemma coprime_of_modEq_neg_one {c m : ℕ} (hm : 0 < m) (h : c ≡ m - 1 [MOD m]) :
