@@ -1,0 +1,41 @@
+name: Check Erdos 142 series step
+on:
+  push:
+    branches: [research/erdos142-series]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /data/
+            /tools/
+            /reductions/Erdos142.erdos_142.variants.lower.R2*.lean
+            /proofs/Erdos142.erdos_142.variants.lower.R2.H1.R1.H2.R1.H2.lean
+          sparse-checkout-cone-mode: false
+      - name: Prepare the pinned Lean distribution and catalog
+        run: |
+          set -euo pipefail
+          pin=$(jq -r .meta.upstreamCommit data/catalog.json)
+          git init -q fc
+          git -C fc fetch -q --depth 1 https://github.com/google-deepmind/formal-conjectures "$pin"
+          git -C fc checkout -q FETCH_HEAD
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan.sh"
+          sh "$RUNNER_TEMP/elan.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd fc
+          "$HOME/.elan/bin/lake" exe cache get
+      - name: Check the exact series theorem
+        run: |
+          set -euo pipefail
+          path=proofs/Erdos142.erdos_142.variants.lower.R2.H1.R1.H2.R1.H2.lean
+          wc -c "$path"
+          status=0
+          OMA_FC="$PWD/fc" tools/check.sh "$path" "$RUNNER_TEMP/verdict.json" || status=$?
+          cat "$RUNNER_TEMP/verdict.json"
+          test "$status" = 0
+          jq -e '.verdict=="accepted" and .theorem=="OMA.solution"' "$RUNNER_TEMP/verdict.json"
