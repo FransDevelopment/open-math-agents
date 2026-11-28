@@ -28,7 +28,7 @@ theorem state_error {E : Type*} [NormedAddCommGroup E]
       _ ≤ ‖x (k + 1) - P k (x (k + 1))‖ + ‖P k (x (k + 1)) - y (k + 1)‖ := by
         simpa only [dist_eq_norm] using dist_triangle (x (k+1)) (P k (x (k+1))) (y (k+1))
       _ ≤ ‖x (k+1) - P k (x (k+1))‖ + (∑ i ∈ Finset.range k, ‖x (i+1) - P i (x (i+1))‖) := by
-        apply add_le_add_left
+        refine add_le_add le_rfl ?_
         rw [hx k, hy k]
         exact ((hP k _ _).trans (hU k _ _)).trans ih
       _ = _ := add_comm _ _
