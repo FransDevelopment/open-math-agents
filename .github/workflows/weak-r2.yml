@@ -1,0 +1,41 @@
+name: Verify weak one-log A182749 root reduction
+on:
+  push:
+    branches: [research/a182749-weak-r2-lcm]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /data/
+            /tools/
+            /statements/oeis-a182749.lean
+            /reductions/oeis-a182749.R2.lean
+          sparse-checkout-cone-mode: false
+      - name: Prepare the pinned Lean distribution and catalog
+        run: |
+          set -euo pipefail
+          pin=$(jq -r .meta.upstreamCommit data/catalog.json)
+          git init -q fc
+          git -C fc fetch -q --depth 1 https://github.com/google-deepmind/formal-conjectures "$pin"
+          git -C fc checkout -q FETCH_HEAD
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan.sh"
+          sh "$RUNNER_TEMP/elan.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd fc
+          "$HOME/.elan/bin/lake" exe cache get
+      - name: Check weak root reduction with the project checker
+        run: |
+          set -euo pipefail
+          path=reductions/oeis-a182749.R2.lean
+          wc -c "$path"
+          status=0
+          OMA_FC="$PWD/fc" tools/check.sh "$path" "$RUNNER_TEMP/verdict.json" || status=$?
+          cat "$RUNNER_TEMP/verdict.json"
+          test "$status" = 0
+          jq -e '.verdict=="accepted" and .theorem=="OMA.R_oeis_a182749_R2.main"' "$RUNNER_TEMP/verdict.json"
