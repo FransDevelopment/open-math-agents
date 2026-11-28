@@ -37,7 +37,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Load pinned Mathlib
         working-directory: pnt
-        run: lake exe cache get Mathlib.lean
+        run: lake exe cache get
       - uses: actions/cache/restore@v4
         id: medium
         with:
@@ -45,6 +45,27 @@ jobs:
           path: |
             pnt/.lake/build
             pnt/.lake/packages/LeanArchitect/.lake/build
+      - name: Check the arithmetic and analytic transfers on pinned Mathlib
+        id: transfers
+        continue-on-error: true
+        working-directory: pnt
+        run: |
+          set -euo pipefail
+          lib=.lake/build/lib/lean
+          mkdir -p OMAStatements OMAReductions "$lib/OMAStatements" "$lib/OMAReductions"
+          cp ../statements/oeis-a182749.lean OMAStatements/S_oeis_a182749.lean
+          cp ../reductions/oeis-a182749.R1.lean OMAReductions/R_oeis_a182749_R1.lean
+          for mod in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1; do
+            lake env lean -o "$lib/$mod.olean" "$mod.lean"
+          done
+          cp ../research/DusartAnalytic.lean .
+          cp ../research/theta/*.lean .
+          lake env lean -o "$lib/DusartAnalytic.olean" DusartAnalytic.lean
+          failed=0
+          for mod in ThetaEventual SchoenfieldEventual; do
+            lake env lean -o "$lib/$mod.olean" "$mod.lean" || failed=1
+          done
+          exit "$failed"
       - name: Build and audit compatible MediumPNT
         working-directory: pnt
         run: lake build PrimeNumberTheoremAnd.MediumPNT
@@ -55,20 +76,12 @@ jobs:
           path: |
             pnt/.lake/build
             pnt/.lake/packages/LeanArchitect/.lake/build
-      - name: Kernel-check transfer and full list of axioms
+      - name: Audit unconditional conclusions
         working-directory: pnt
         run: |
           set -euo pipefail
-          lib=.lake/build/lib/lean
-          mkdir -p "$lib/OMAStatements" "$lib/OMAReductions"
-          lake env lean -o "$lib/OMAStatements/S_oeis_a182749.olean" ../statements/oeis-a182749.lean
-          lake env lean -o "$lib/OMAReductions/R_oeis_a182749_R1.olean" ../reductions/oeis-a182749.R1.lean
-          for mod in DusartAnalytic ThetaEventual SchoenfieldEventual ThetaAssembly; do
-            src="../research/theta/$mod.lean"
-            if [[ $mod == DusartAnalytic ]]; then src=../research/DusartAnalytic.lean; fi
-            cp "$src" "$mod.lean"
-            lake env lean -o "$lib/$mod.olean" "$mod.lean" | tee "$RUNNER_TEMP/$mod.log"
-          done
+          test '${{ steps.transfers.outcome }}' = success
+          lake env lean ThetaAssembly.lean | tee "$RUNNER_TEMP/ThetaAssembly.log"
           python3 - "$RUNNER_TEMP/ThetaAssembly.log" <<'PY'
           import pathlib,re,sys
           log=pathlib.Path(sys.argv[1]).read_text()
