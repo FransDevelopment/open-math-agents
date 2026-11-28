@@ -123,6 +123,60 @@ theorem retained_norm {E : Type*} [NormedAddCommGroup E]
     _ ≤ ‖P (Epart v)‖ + ‖P (v-Epart v)‖ := norm_add_le _ _
     _ ≤ _ := add_le_add (hP _) (hout _)
 
+/-- Subtracting a multiple of the sharp trace cannot give a regular
+fixed disk-mode field when its one-particle norm diverges. -/
+theorem sharp_lift_diverges {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (r : ℕ → E) (f : E) (g : ℝ) (hg : g ≠ 0)
+    (hr : Tendsto (fun n => ‖r n‖) atTop atTop) :
+    Tendsto (fun n => ‖f - g • r n‖) atTop atTop := by
+  apply tendsto_atTop.2
+  intro a
+  have hp : 0 < ‖g‖ := norm_pos_iff.mpr hg
+  have ht := tendsto_atTop.1 hr ((a+‖f‖)/‖g‖)
+  filter_upwards [ht] with n hn
+  have hm := (div_le_iff₀ hp).1 hn
+  have H : ‖g • r n‖ ≤ ‖f - g • r n‖ + ‖f‖ := by
+    have H' := norm_add_le (g • r n - f) f
+    rw [sub_add_cancel, norm_sub_rev] at H'
+    exact H'
+  rw [norm_smul] at H
+  linarith only [H, hm, mul_comm ‖g‖ ‖r n‖]
+
+/-- A discontinuous trace on the dense test space survives some direction
+invisible to every chosen regular linear edge variable. Use the joint
+range of the finitely many variables as F, so L is onto. -/
+theorem finite_corner_witness {D F : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (L : D →L[ℝ] F) (hs : Function.Surjective L) (T : D →ₗ[ℝ] ℝ)
+    (hunbounded : ¬ Continuous T) : ∃ e, L e = 0 ∧ T e ≠ 0 := by
+  classical
+  by_contra! h
+  have descend : ∀ x y : D, L x = L y → T x = T y := by
+    intro x y hxy
+    have hz := h (x-y) (by rw [map_sub, hxy, sub_self])
+    exact sub_eq_zero.mp (by simpa only [map_sub] using hz)
+  let rep (v : F) : D := Classical.choose (hs v)
+  have right (v : F) : L (rep v) = v := Classical.choose_spec (hs v)
+  let B : F →ₗ[ℝ] ℝ :=
+    { toFun := fun v => T (rep v)
+      map_add' := by
+        intro v w
+        rw [← map_add]
+        apply descend
+        rw [right, map_add, right, right]
+      map_smul' := by
+        intro c v
+        change T (rep (c • v)) = c • T (rep v)
+        rw [← map_smul]
+        apply descend
+        rw [right, map_smul, right] }
+  apply hunbounded
+  have heq : (fun x => B (L x)) = (fun x => T x) := by
+    funext x
+    exact descend _ _ (right _)
+  rw [← heq]
+  exact B.continuous_of_finiteDimensional.comp L.continuous
+
 end CutMatching
 
 #print axioms CutMatching.overlap_lower
@@ -135,3 +189,5 @@ end CutMatching
 #print axioms CutMatching.separating_scale
 #print axioms CutMatching.extend_on_dense
 #print axioms CutMatching.retained_norm
+#print axioms CutMatching.sharp_lift_diverges
+#print axioms CutMatching.finite_corner_witness

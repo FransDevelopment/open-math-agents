@@ -57,3 +57,20 @@ for scale in (0, .01, 1, 100):
     V = w @ np.linalg.solve(np.eye(12) + L.T @ L, w)
     assert V * (1 + np.linalg.norm(L @ e)**2) >= (w @ e)**2 - 1e-10
 print("Independent precision-matrix checks passed.")
+
+# A finite direction in the kernel of four bounded corner responses, with
+# nonzero rim trace. Arbitrary coefficients of the four responses drop out.
+m = 12
+L = rng.normal(size=(4, m)) / np.arange(1, m+1)
+trace = h[:m] / np.sqrt(2 * omega[:m])
+e = trace - L.T @ np.linalg.solve(L @ L.T, L @ trace)
+e /= np.linalg.norm(e)
+assert np.linalg.norm(L @ e) < 1e-12 and trace @ e > 0
+A = overlap[:, :m] / np.sqrt(2 * omega[:m])
+corrected = A - rng.normal(size=(len(lam), 4)) @ L
+assert np.allclose(corrected @ e, A @ e, atol=1e-12)
+window = slice(256, 512)
+observed = sign[window] @ (corrected[window] @ e) / sum(1 / lam[window])
+expected = np.sqrt(2) * (trace @ e)
+assert abs(observed/expected-1) < .003
+print(f"Four regular linear corner responses: measured tail slope {observed:.7f}, predicted {expected:.7f}.")
