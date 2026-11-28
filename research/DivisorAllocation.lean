@@ -129,7 +129,7 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
     have hn_eq : n = p ^ n.factorization p := by
       change n = ∏ t ∈ s, t ^ n.factorization t at hnprod
       simpa [hset] using hnprod
-    have hrep : 2 ≤ n.factorization p := by simpa [hpr] using hr
+    have hrep : 2 ≤ n.factorization p := by rw [hpr] at hr; omega
     obtain ⟨a, ha⟩ : ∃ a, n.factorization p = a+2 := ⟨n.factorization p - 2, by omega⟩
     have hlow : a+3 ≤ p^(a+1) := by
       by_cases hpbin : p = 2
@@ -158,7 +158,12 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
         (hm : p * f p * f P = p^(n.factorization p)*P^(n.factorization P)) :
         ∃ d : ℕ → ℕ, P ∣ d p ∧ (∀ t ∈ s, n.factorization t + 1 ≤ d t) ∧
           p * (∏ t ∈ s, d t) = ∏ t ∈ s, t ^ n.factorization t := by
-      apply extend_budgets s {p,P} _ f _ _ (by simpa using And.intro hp hP) (by simp) ht
+      apply extend_budgets s {p,P} _ f _ _ (by
+        intro t h
+        simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        rcases h with rfl | rfl
+        · exact hp
+        · exact hP) (by simp) ht
       · intro t h
         simp only [Finset.mem_insert, Finset.mem_singleton] at h
         rcases h with rfl | rfl
@@ -193,7 +198,13 @@ theorem factorization_allocation (n : ℕ) (hn : n ≠ 0) (hs : ¬ Squarefree n)
         obtain ⟨h1,h2,h3,h4',h5⟩ := repeated_interior p r P a b c hp2 h3r h3P
         let f (t : ℕ) := if t=p then P*p^a else if t=r then r^(b+1) else r*P^c
         apply extend_budgets s {p,r,P} _ f _ _
-          (by simpa using And.intro hp (And.intro hrmem hP)) (by simp) ht
+          (by
+            intro t h
+            simp only [Finset.mem_insert, Finset.mem_singleton] at h
+            rcases h with rfl | rfl | rfl
+            · exact hp
+            · exact hrmem
+            · exact hP) (by simp) ht
         · intro t h
           simp only [Finset.mem_insert, Finset.mem_singleton] at h
           rcases h with rfl | rfl | rfl
