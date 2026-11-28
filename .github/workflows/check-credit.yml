@@ -36,14 +36,14 @@ jobs:
       - name: Check cap action and axiom reports
         run: |
           cp research/CutAction.lean "$RUNNER_TEMP/Bounds.lean"
-          for thm in stationary_ghy round_quadrature endpoint_shift paired_charge_shift bessel_density_derivative primitive_derivative definite_flux mode_endpoint linear_endpoint_rate endpoint_mean_lower radial_volume cap_action_rate scalar_subtraction harmonic_lower finite_projection_lower; do echo "#print axioms CutAction.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
+          for thm in stationary_ghy round_quadrature endpoint_shift paired_charge_shift bessel_density_derivative primitive_derivative definite_flux mode_endpoint linear_endpoint_rate endpoint_mean_lower radial_volume cap_action_rate scalar_subtraction harmonic_lower finite_projection_lower envelope_antitone integrated_floor divergent_after_subtraction; do echo "#print axioms CutAction.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
           cd "$OMA_FC"
           set -o pipefail
           lake env lean "$RUNNER_TEMP/Bounds.lean" | tee "$RUNNER_TEMP/audit.txt"
           python3 - "$RUNNER_TEMP/audit.txt" <<'PYTHON'
           import pathlib,re,sys
           log=pathlib.Path(sys.argv[1]).read_text()
-          for theorem in ['stationary_ghy', 'round_quadrature', 'endpoint_shift', 'paired_charge_shift', 'bessel_density_derivative', 'primitive_derivative', 'definite_flux', 'mode_endpoint', 'linear_endpoint_rate', 'endpoint_mean_lower', 'radial_volume', 'cap_action_rate', 'scalar_subtraction', 'harmonic_lower', 'finite_projection_lower']:
+          for theorem in ['stationary_ghy', 'round_quadrature', 'endpoint_shift', 'paired_charge_shift', 'bessel_density_derivative', 'primitive_derivative', 'definite_flux', 'mode_endpoint', 'linear_endpoint_rate', 'endpoint_mean_lower', 'radial_volume', 'cap_action_rate', 'scalar_subtraction', 'harmonic_lower', 'finite_projection_lower', 'envelope_antitone', 'integrated_floor', 'divergent_after_subtraction']:
               match=re.search(r"'CutAction\."+theorem+r"' depends on axioms: \[([^\]]*)\]",log,re.S)
               if chr(39)+'CutAction.'+theorem+chr(39)+' does not depend on any axioms' in log: continue
               assert match and set(re.findall(r"[\w.]+",match[1])) <= {"propext","Classical.choice","Quot.sound"}, theorem

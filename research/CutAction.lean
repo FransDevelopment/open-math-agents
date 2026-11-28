@@ -46,6 +46,7 @@ theorem primitive_derivative (ω r : ℝ) (hω : 0 < ω) (hr : 0 < r) (u v : ℝ
   have hd := ((hx.pow 2).mul (bessel_density_derivative ω r hr u v hu hv)).sub
     ((((hx.div_const ω).mul hu).mul hv))
   convert hd using 1 <;> try rfl
+  all_goals try simp only [Pi.mul_apply, Pi.pow_apply, Pi.div_apply]
   all_goals field_simp
   all_goals ring
 
@@ -65,7 +66,7 @@ theorem mode_endpoint (b R ω j fluxAtB : ℝ) (hR : R ≠ 0) (hj : j ≠ 0) :
 the radial wave equation. This is the full action's linear derivative. -/
 theorem linear_endpoint_rate (b L ψ : ℝ) : 2*(-b*L - ψ + b*L) = -2*ψ := by ring
 
-theorem endpoint_mean_lower (b R T flux sumω : ℝ) (hb : 0 ≤ b) (hR : 0 < R)
+theorem endpoint_mean_lower (b R T flux sumω : ℝ) (hb : 0 ≤ b)
     (h : (T*(2*R-T)/2)*(sumω/(4*R^2)) ≤ flux) :
     b*T*(2*R-T)*sumω/(4*R^2) ≤ 2*b*flux := by
   calc
@@ -98,6 +99,48 @@ theorem finite_projection_lower (n : ℕ) (energies bound : ℕ → ℝ)
     (h : ∀ j < n, bound j ≤ energies j) :
     (∑ j ∈ Finset.range n, bound j) ≤ ∑ j ∈ Finset.range n, energies j :=
   Finset.sum_le_sum (fun j hj => h j (Finset.mem_range.mp hj))
+
+/-- The positive-radius envelope decreases. The positivity restriction keeps
+the singular coefficient of the Bessel recurrence away from the axis. -/
+theorem envelope_antitone (ω : ℝ) (u v : ℝ → ℝ)
+    (hu : ∀ r > 0, HasDerivAt u (-ω*v r) r)
+    (hv : ∀ r > 0, HasDerivAt v (ω*u r-v r/r) r) :
+    AntitoneOn (fun r => u r^2+v r^2) (Set.Ioi (0 : ℝ)) := by
+  have hd (r : ℝ) (hr : 0 < r) := bessel_density_derivative ω r hr u v (hu r hr) (hv r hr)
+  apply antitoneOn_of_deriv_nonpos (convex_Ioi (0 : ℝ))
+  · exact fun r hr => (hd r hr).continuousAt.continuousWithinAt
+  · exact fun r hr => (hd r (interior_subset hr)).differentiableAt.differentiableWithinAt
+  · intro r hr
+    have hpos : 0 < r := interior_subset hr
+    rw [(hd r hpos).deriv]
+    exact div_nonpos_of_nonpos_of_nonneg (by nlinarith [sq_nonneg (v r)]) hpos.le
+
+/-- The modal variance lower bound integrates over the retained radial
+interval. This compares the continuum integrals before evaluating their
+primitive or taking any mode cutoff limit. -/
+theorem integrated_floor (b R : ℝ) (hb : 0 < b) (hR : b ≤ R) (F : ℝ → ℝ)
+    (hF : AntitoneOn F (Set.Ioi (0 : ℝ)))
+    (hi : IntervalIntegrable (fun r => r*F r) volume b R) :
+    (∫ r in b..R, r*F R) ≤ ∫ r in b..R, r*F r := by
+  apply intervalIntegral.integral_mono_on hR
+    ((continuous_id.mul continuous_const).intervalIntegrable ..) hi
+  intro r hr
+  have hp : 0 < r := lt_of_lt_of_le hb hr.1
+  exact mul_le_mul_of_nonneg_left (hF hp (lt_of_lt_of_le hb hR) hr.2) hp.le
+
+/-- A positive harmonic lower tail forces even the scalar-subtracted
+squared norms to escape to infinity. B absorbs finitely many low modes. -/
+theorem divergent_after_subtraction (s : ℕ → ℝ) (k B : ℝ) (hk : 0 < k)
+    (hs : ∀ n, k*(∑ j ∈ Finset.range n, (1/((j : ℝ)+1) : ℝ))-B ≤ s n) :
+    Filter.Tendsto s Filter.atTop Filter.atTop := by
+  apply Filter.tendsto_atTop.2
+  intro y
+  have h := Filter.tendsto_atTop.1 Real.tendsto_sum_range_one_div_nat_succ_atTop ((y+B)/k)
+  filter_upwards [h] with n hn
+  have hbound := (div_le_iff₀ hk).mp hn
+  have hsn := hs n
+  linarith
+
 
 end
 end CutAction
