@@ -36,14 +36,14 @@ jobs:
       - name: Check cylinder dynamics and axiom reports
         run: |
           cp research/RadiatingCylinder.lean "$RUNNER_TEMP/Bounds.lean"
-          for thm in energy_bounds dispersion_strictMono phase_norm phase_add evolve_norm evolve_group evolve_zero same_generator_dyson weyl_kernel odd_killed odd_gap null_flux wall_vs_null; do echo "#print axioms RadiatingCylinder.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
+          for thm in energy_bounds dispersion_strictMono phase_norm phase_add evolve_norm evolve_group evolve_zero time_error same_generator_dyson weyl_kernel odd_killed odd_gap odd_interference gaussian_domination gaussian_rank_one_norm weyl_cutoff_limit null_flux wall_vs_null unitaryEvolution; do echo "#print axioms RadiatingCylinder.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
           cd "$OMA_FC"
           set -o pipefail
           lake env lean "$RUNNER_TEMP/Bounds.lean" | tee "$RUNNER_TEMP/audit.txt"
           python3 - "$RUNNER_TEMP/audit.txt" <<'PYTHON'
           import pathlib,re,sys
           log=pathlib.Path(sys.argv[1]).read_text()
-          for theorem in ['energy_bounds', 'dispersion_strictMono', 'phase_norm', 'phase_add', 'evolve_norm', 'evolve_group', 'evolve_zero', 'same_generator_dyson', 'weyl_kernel', 'odd_killed', 'odd_gap', 'null_flux', 'wall_vs_null']:
+          for theorem in ['energy_bounds', 'dispersion_strictMono', 'phase_norm', 'phase_add', 'evolve_norm', 'evolve_group', 'evolve_zero', 'time_error', 'same_generator_dyson', 'weyl_kernel', 'odd_killed', 'odd_gap', 'odd_interference', 'gaussian_domination', 'gaussian_rank_one_norm', 'weyl_cutoff_limit', 'null_flux', 'wall_vs_null', 'unitaryEvolution']:
               match=re.search(r"'RadiatingCylinder\."+theorem+r"' depends on axioms: \[([^\]]*)\]",log,re.S)
               if chr(39)+'RadiatingCylinder.'+theorem+chr(39)+' does not depend on any axioms' in log: continue
               assert match and set(re.findall(r"[\w.]+",match[1])) <= {"propext","Classical.choice","Quot.sound"}, theorem
