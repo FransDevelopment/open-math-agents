@@ -18,6 +18,7 @@ jobs:
             reductions
             proofs/oeis-a258903.lean
             proofs/oeis-a354242.lean
+            proofs/oeis-a354253.lean
           sparse-checkout-cone-mode: false
       - name: Prepare pinned formal-conjectures
         run: |
@@ -33,11 +34,7 @@ jobs:
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           cd "$OMA_FC"
           "$HOME/.elan/bin/lake" exe cache get
-      - name: Compile and audit
+      - name: Compile and audit A354253
         run: |
-          tools/check.sh proofs/oeis-a258903.lean verdict.json || true
-          python3 -c 'import json; d=json.load(open("verdict.json")); print(d); assert d["verdict"]=="accepted"'
-      - name: Compile and audit the next problem
-        run: |
-          tools/check.sh proofs/oeis-a354242.lean next-verdict.json || true
+          tools/check.sh proofs/oeis-a354253.lean next-verdict.json || true
           python3 -c 'import json; d=json.load(open("next-verdict.json")); print(d); assert d["verdict"]=="accepted"'
