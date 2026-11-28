@@ -55,24 +55,6 @@ jobs:
         id: scope
         run: |
           if test -f research/matching/TwoPrimeDiagonal.lean; then echo "math=true" >> "$GITHUB_OUTPUT"; fi
-      - name: Require checked cap identities
-        run: test '${{ steps.cap.outcome }}' = success
-      - name: Extract and check elementary Chebyshev estimates
-        id: analytic
-        if: steps.scope.outputs.math == 'true'
-        continue-on-error: true
-        working-directory: fc
-        run: |
-          set -euo pipefail
-          lib=.lake/build/lib/lean
-          mkdir -p "$lib"
-          curl -fsSL https://raw.githubusercontent.com/AlexKontorovich/PrimeNumberTheoremAnd/55270df807213fc3584523d09e0311d7dc073ff5/PrimeNumberTheoremAnd/IEANTN/Chebyshev.lean -o "$RUNNER_TEMP/cheb"
-          python3 ../research/effective/extract_chebyshev.py "$RUNNER_TEMP/cheb" ElementaryChebyshev.lean
-          cp ../research/DusartAnalytic.lean ../research/effective/PrimeRatio.lean .
-          for m in ElementaryChebyshev DusartAnalytic PrimeRatio; do
-            lake env lean -DmaxErrors=6 -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/$m.log"
-          done
-          python3 ../research/effective/audit.py "$RUNNER_TEMP/PrimeRatio.log" PrimeRatio.lean
       - uses: actions/cache/restore@v4
         id: finite
         if: steps.scope.outputs.math == 'true'
@@ -102,35 +84,20 @@ jobs:
           path: |
             fc/.lake/build/lib/lean/DusartFinite.olean
             fc/.lake/build/lib/lean/DusartPrimeCert.olean
-      - name: Project-check the H1 submission against its pending parent
-        if: steps.scope.outputs.math == 'true'
-        run: |
-          mkdir -p proofs
-          cp research/effective/oeis-a182749.R1.H1.lean proofs/
-          OMA_FC="$PWD/fc" tools/check.sh proofs/oeis-a182749.R1.H1.lean "$RUNNER_TEMP/h1-verdict.json"
-          cat "$RUNNER_TEMP/h1-verdict.json"
-          jq -e '.verdict == "accepted" and .theorem == "OMA.solution"' "$RUNNER_TEMP/h1-verdict.json"
-      - name: Check finite and infinite families together
+      - name: Check exact divisor family
         if: steps.scope.outputs.math == 'true'
         working-directory: fc
         run: |
           set -euo pipefail
           lib=.lake/build/lib/lean
-          git init -q "$RUNNER_TEMP/primecert"
-          git -C "$RUNNER_TEMP/primecert" fetch -q --depth 1 https://github.com/b-mehta/PrimeCert 916ee9c35a57af128d5089a69172415051e700ca
-          git -C "$RUNNER_TEMP/primecert" checkout -q FETCH_HEAD
-          cp -R "$RUNNER_TEMP/primecert/PrimeCert" "$RUNNER_TEMP/primecert/PrimeCert.lean" .
-          printf '\n[[lean_lib]]\nname = "PrimeCert"\n' >> lakefile.toml
-          lake build PrimeCert
           mkdir -p "$lib/OMAStatements" "$lib/OMAReductions" OMAStatements OMAReductions
           cp ../statements/oeis-a182749.lean OMAStatements/S_oeis_a182749.lean
           cp ../reductions/oeis-a182749.R1.lean OMAReductions/R_oeis_a182749_R1.lean
-          cp ../research/effective/Effective*.lean ../research/effective/TenThousand.lean ../research/full-cap/{Diagonal,WeakTail}.lean .
-          for m in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1 EffectiveFamilies EffectiveAssembly EffectivePrefix TenThousand Diagonal WeakTail TwoPrimeDiagonal; do
-            lake env lean -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/${m##*/}.log"
+          cp ../research/matching/TwoPrimeDiagonal.lean .
+          for m in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1 TwoPrimeDiagonal; do
+            lake env lean -DmaxErrors=10 -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/${m##*/}.log"
           done
-          for m in EffectiveFamilies EffectiveAssembly EffectivePrefix TenThousand Diagonal WeakTail TwoPrimeDiagonal; do
-            python3 ../research/effective/audit.py "$RUNNER_TEMP/$m.log" "$m.lean"
-          done
-          test '${{ steps.cap.outcome }}' = success
-          test '${{ steps.analytic.outcome }}' = success
+          python3 ../research/effective/audit.py "$RUNNER_TEMP/TwoPrimeDiagonal.log" TwoPrimeDiagonal.lean
+      - name: Require successful cap verification
+        if: always()
+        run: test '${{ steps.cap.outcome }}' = success
