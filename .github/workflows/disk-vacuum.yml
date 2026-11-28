@@ -34,3 +34,4 @@ jobs:
           cp ../research/disk-vacuum/DiskVacuum.lean .
           lake env lean DiskVacuum.lean | tee "$RUNNER_TEMP/disk-vacuum.log"
           python3 ../research/effective/audit.py "$RUNNER_TEMP/disk-vacuum.log" DiskVacuum.lean
+          python3 ../research/disk-vacuum/check_probe.py

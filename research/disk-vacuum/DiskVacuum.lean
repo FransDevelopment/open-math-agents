@@ -56,8 +56,9 @@ theorem mixed_to_vector (x : ℕ → E) (y : E)
   by_contra! hg
   have hsq := mul_self_le_mul_self hε.le hg
   have hsmall := mul_self_le_mul_self (norm_nonneg (x n)) (hb n)
-  have hid := @norm_sub_sq ℂ _ E _ _ (x n) y
-  nlinarith
+  have hid : ‖x n-y‖^2 = ‖x n‖^2 - 2*RCLike.re (inner ℂ (x n) y)+‖y‖^2 := by
+    rw [@norm_sub_sq ℂ]
+  nlinarith only [hsq, hsmall, hn, hid]
 
 /-- Approximate covariance transports the single vacuum test to each orbit
 vector. V x denotes the output-side operator for the orbit vector x. -/
@@ -86,9 +87,9 @@ theorem probe_nonexpansive (v : E) (hv : ‖v‖ ≤ 1) (a b : E) :
 /-- Two-sided scalar amplitudes on independently total probe sets imply
 strong convergence to the nominated isometry. Only unit-ball input probes
 are needed. No insertion of an inverse target evolution is assumed. -/
-theorem two_probe_amplitudes (A : ℕ → E →L[ℂ] E) (U : E →L[ℂ] E)
-    (s t : Set E) (hd : Dense (Submodule.span ℂ s : Set E))
-    (ht : Dense (Submodule.span ℂ t : Set E))
+theorem two_probe_amplitudes {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    (A : ℕ → E →L[ℂ] F) (U : E →L[ℂ] F) (s : Set E) (t : Set F) (hd : Dense (Submodule.span ℂ s : Set E))
+    (ht : Dense (Submodule.span ℂ t : Set F))
     (hA : ∀ n x y, dist (A n x) (A n y) ≤ dist x y)
     (hU : ∀ x y, dist (U x) (U y) ≤ dist x y)
     (hb : ∀ x ∈ s, ∀ n, ‖A n x‖ ≤ ‖U x‖) (hu : ∀ x ∈ s, ‖U x‖ ≤ 1)
@@ -102,7 +103,10 @@ theorem two_probe_amplitudes (A : ℕ → E →L[ℂ] E) (U : E →L[ℂ] E)
     (probe_nonexpansive _ (hu x hx)) (hp x hx) (U x)
   apply mixed_to_vector _ _ (hb x hx)
   have hre := Complex.continuous_re.continuousAt.tendsto.comp h
-  simpa [Function.comp_def, innerSL_apply_apply, inner_self_eq_norm_sq_to_K] using hre
+  change Tendsto (fun n => RCLike.re (inner ℂ (A n x) (U x))) atTop
+    (𝓝 (RCLike.re (inner ℂ (U x) (U x)))) at hre
+  rw [inner_self_eq_norm_sq] at hre
+  exact hre
 
 end DiskVacuum
 #print axioms DiskVacuum.dense_contractions
