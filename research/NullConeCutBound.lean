@@ -48,3 +48,51 @@ theorem amplitude_error {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     (mul_le_mul_of_nonneg_left (state_error U P x y hU hP h0 hx hy m) (norm_nonneg _))
 
 end NullConeCuts
+
+namespace NullConeCuts
+
+/-- Equation (4.31) in the GNS representation of the deformation algebra.
+The physical input is membership of each admissible relative S-matrix in the
+unitary group. Both estimates required by `amplitude_error` are derived here. -/
+open scoped InnerProductSpace in
+theorem gns_cut_error {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (ω : A →ₚ[ℂ] ℂ) (S : ℕ → unitary A) (K : ℕ → Submodule ℂ ω.GNS)
+    [∀ k, (K k).HasOrthogonalProjection] (x y : ℕ → ω.GNS) (φ : ω.GNS)
+    (h0 : x 0 = y 0)
+    (hx : ∀ k, x (k+1) = ω.gnsStarAlgHom (S k : A) (x k))
+    (hy : ∀ k, y (k+1) = (K k).starProjection (ω.gnsStarAlgHom (S k : A) (y k)))
+    (m : ℕ) :
+    ‖⟪φ, x m⟫_ℂ - ⟪φ, y m⟫_ℂ‖ ≤
+      ‖φ‖ * ∑ k ∈ Finset.range m, ‖x (k+1) - (K k).starProjection (x (k+1))‖ := by
+  apply amplitude_error (fun k => ω.gnsStarAlgHom (S k : A))
+    (fun k => (K k).starProjection) x y φ _ _ h0 hx hy m
+  · intro k a b
+    rw [← map_sub]
+    exact (ContinuousLinearMap.norm_map_of_mem_unitary
+      (Unitary.map_mem ω.gnsStarAlgHom (S k).property) (a-b)).le
+  · intro k a b
+    rw [← map_sub]
+    exact (K k).norm_starProjection_apply_le _
+
+/-- The finite radial-mode rotation of equation (4.32), on occupation amplitudes.
+Index k has physical frequency k+1. Occupations themselves are unbounded. -/
+noncomputable def rotateModes {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ) (n : Fin N → ℕ) : ℂ :=
+  Complex.exp (((-t * ∑ k : Fin N, ((k.val + 1 : ℕ) : ℝ) * n k : ℝ) : ℂ) * Complex.I) * c n
+
+theorem rotateModes_norm {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ) (n : Fin N → ℕ) :
+    ‖rotateModes t c n‖ = ‖c n‖ := by
+  simp [rotateModes, norm_mul, Complex.norm_exp]
+
+theorem rotateModes_inverse {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ) :
+    rotateModes (-t) (rotateModes t c) = c := by
+  funext n
+  simp only [rotateModes, neg_neg, neg_mul, Complex.ofReal_neg, ← mul_assoc, ← Complex.exp_add]
+  simp
+
+theorem rotateModes_mass {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ)
+    (hc : Summable (fun n => ‖c n‖ ^ 2)) :
+    Summable (fun n => ‖rotateModes t c n‖ ^ 2) ∧
+      (∑' n, ‖rotateModes t c n‖ ^ 2) = ∑' n, ‖c n‖ ^ 2 := by
+  simpa only [rotateModes_norm] using And.intro hc (Eq.refl (∑' n, ‖c n‖ ^ 2))
+
+end NullConeCuts
