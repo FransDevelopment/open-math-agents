@@ -207,6 +207,75 @@ theorem assigned_base_bound (p a : ℕ) (t : List (ℕ × ℕ)) (hp : 0 < p)
       (Nat.mul_le_mul_left a (by omega)))
     _ = _ := by rw [mul_pow]; exact Nat.mul_comm _ _
 
+/-- Finite-prime-support version of the base bound. This consumes exactly
+the assigned divisor factors d(r) on the support of n. -/
+theorem assigned_base_bound_finset (s : Finset ℕ) (p : ℕ) (d : ℕ → ℕ)
+    (hp0 : 0 < p) (hp : p ∈ s) (hd : ∀ r ∈ s, 0 < d r) (hr : ∀ r ∈ s, r ≤ d p) :
+    (∏ r ∈ s, r^(d r-1)) ≤ (2*p)^(∏ r ∈ s, d r) := by
+  let t := (s.erase p).toList.map (fun r => (r,d r-1))
+  have ht : ∀ z ∈ t, z.1 ≤ d p := by
+    intro z hz
+    obtain ⟨r, hmem, rfl⟩ := List.mem_map.mp hz
+    exact hr r (Finset.mem_of_mem_erase (Finset.mem_toList.mp hmem))
+  have hb := assigned_base_bound p (d p) t hp0 ht
+  simp only [t, List.map_map, Function.comp_def, Finset.prod_map_toList] at hb
+  have he : (∏ r ∈ s.erase p, (d r-1+1)) = ∏ r ∈ s.erase p, d r := by
+    apply Finset.prod_congr rfl
+    intro r h
+    have := hd r (Finset.mem_of_mem_erase h)
+    omega
+  rw [he] at hb
+  simpa only [Finset.mul_prod_erase s (fun r => r^(d r-1)) hp, Finset.mul_prod_erase s d hp] using hb
+
+/-- For an even index the base bound alone is enough to invoke Bertrand:
+any small multiple with half the target divisor count yields a candidate. -/
+theorem even_candidate_of_small_base (m B : ℕ) (hm : 2 ≤ m) (hB : 0 < B)
+    (hd : 2*m ∣ B) (hc : B.divisors.card = m) (hs : B ≤ 4^m) :
+    ∃ N, Candidate (2*m) N := by
+  apply candidate_of_half_count (by omega) hB hd (by omega)
+  have hten : 10 ≤ 4^m := (by decide : 10 ≤ 4^2).trans (Nat.pow_le_pow_right (by decide) hm)
+  have hscaled : 10 * (B*B) ≤ 10^(2*m) := calc
+    10 * (B*B) ≤ 4^m * (4^m * 4^m) := Nat.mul_le_mul hten (Nat.mul_le_mul hs hs)
+    _ = 64^m := by rw [← mul_pow, ← mul_pow]; norm_num
+    _ ≤ 100^m := Nat.pow_le_pow_left (by decide) _
+    _ = 10^(2*m) := by rw [pow_mul]; norm_num
+  have hsplit : 10^(2*m) = 10 * 10^(2*m-1) := by
+    conv_lhs => rw [show 2*m = (2*m-1)+1 by omega, pow_succ]
+    exact Nat.mul_comm _ _
+  omega
+
+/-- Bertrand supplies the new prime when its exponent is one or two. R bounds
+the old prime factors. The size assumption guarantees a fresh prime above R. -/
+theorem bertrand_prime_window {n b p R : ℕ} (hn : 0 < n) (hb : 0 < b) (hR : 0 < R)
+    (hp : p = 2 ∨ p = 3) (hsize : b * R ^ (p - 1) ≤ 10 ^ (n - 1)) :
+    ∃ q : ℕ, q.Prime ∧ R < q ∧ 10 ^ (n - 1) ≤ b * q ^ (p - 1) ∧
+      b * q ^ (p - 1) < 10 ^ n := by
+  let L : ℕ := 10 ^ (n - 1)
+  have hRpow : R ^ (p - 1) ≤ L / b := (Nat.le_div_iff_mul_le hb).mpr (by simpa [Nat.mul_comm] using hsize)
+  have hcut : ∃ s : ℕ, R ≤ s ∧ s ^ (p - 1) ≤ L / b ∧
+      ∀ q : ℕ, s < q → L / b < q ^ (p - 1) := by
+    rcases hp with rfl | rfl
+    · exact ⟨L / b, by simpa using hRpow, by simp, by simp⟩
+    · refine ⟨(L / b).sqrt, Nat.le_sqrt'.mpr hRpow, Nat.sqrt_le' _, ?_⟩
+      intro q hq
+      exact Nat.sqrt_lt'.mp hq
+  obtain ⟨s, hrs, hs, hs'⟩ := hcut
+  obtain ⟨q, hq, hsql, hsqu⟩ := Nat.exists_prime_lt_and_le_two_mul s (by omega)
+  refine ⟨q, hq, lt_of_le_of_lt hrs hsql, ?_, ?_⟩
+  · simpa [Nat.mul_comm] using ((Nat.div_lt_iff_lt_mul hb).mp (hs' q hsql)).le
+  · have h4 : 2 ^ (p - 1) ≤ 4 := by rcases hp with rfl | rfl <;> decide
+    have hbase : s ^ (p - 1) * b ≤ L := (Nat.le_div_iff_mul_le hb).mp hs
+    have hL : 0 < L := by dsimp [L]; positivity
+    calc
+      b * q ^ (p - 1) ≤ b * ((2 * s) ^ (p - 1)) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hsqu _)
+      _ = 2 ^ (p - 1) * (s ^ (p - 1) * b) := by rw [mul_pow]; ring
+      _ ≤ 4 * L := Nat.mul_le_mul h4 hbase
+      _ < 10 * L := by omega
+      _ = 10 ^ n := by
+        change 10 * 10 ^ (n - 1) = 10 ^ n
+        conv_rhs => rw [show n = (n - 1) + 1 by omega, pow_succ]
+        exact Nat.mul_comm _ _
+
 /-- Every four-digit multiple of four has at least five divisors. -/
 theorem no_candidate_four : ¬ ∃ m : ℕ, Candidate 4 m := by
   rintro ⟨m, hdiv, hlo, _, hcard⟩
