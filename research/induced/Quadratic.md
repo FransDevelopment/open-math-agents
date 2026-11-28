@@ -18,7 +18,7 @@ $$
              -4\int_0^T(T-s)b(s)\dot h(s)^2 ds.
 $$
 
-Both formulas are identities for smooth incoming solutions. The action also has a linear rim term, which creates one quantum from the vacuum. [Action and first variation](../2026-11-28-full-cap-diagonal/CapPullback.md) · [Einstein–Rosen constraints](https://arxiv.org/pdf/gr-qc/0212125)
+Both formulas are identities for smooth incoming solutions. The action also has a linear rim term, which creates one quantum from the vacuum. [Action and first variation](https://github.com/FransDevelopment/open-math-agents/blob/d0a8739a195e44f705c8b3d96ebcc49d61db870c/research/full-cap/CapPullback.md) · [Einstein–Rosen constraints](https://arxiv.org/pdf/gr-qc/0212125)
 
 ## Pair coefficient
 

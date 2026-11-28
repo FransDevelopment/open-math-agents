@@ -75,15 +75,40 @@ theorem one_cut {E : Type*} [NormedAddCommGroup E] (U P : E → E)
     (x y : E) : ‖U x-U (P y)‖ ≤ ‖x-P x‖ + ‖x-y‖ := by
   calc
     ‖U x-U (P y)‖ ≤ ‖x-P y‖ := hU _ _
-    _ ≤ ‖x-P x‖ + ‖P x-P y‖ := norm_sub_le _ _ _
-    _ ≤ _ := add_le_add_left (hP _ _) _
+    _ ≤ ‖x-P x‖ + ‖P x-P y‖ := by simpa only [dist_eq_norm] using dist_triangle x (P x) (P y)
+    _ ≤ _ := add_le_add le_rfl (hP _ _)
 
 theorem cuts_total (err omitted : ℕ → ℝ) (h0 : err 0 = 0)
     (h : ∀ n, err (n+1) ≤ err n+omitted n) (m : ℕ) :
     err m ≤ ∑ n ∈ Finset.range m, omitted n := by
   induction m with
   | zero => simp [h0]
-  | succ n ih => rw [Finset.sum_range_succ]; exact (h n).trans (add_le_add_right ih _)
+  | succ n ih => rw [Finset.sum_range_succ]; exact (h n).trans (add_le_add ih le_rfl)
+
+/-- After removing the first frequency, imaginary-time evolution damps
+each remaining term. Summability allows the limit through the series. -/
+theorem laplace_tail (a q : ℕ → ℂ) (ha : Summable (fun k => ‖a k‖))
+    (hq : ∀ k, ‖q k‖ < 1) :
+    Tendsto (fun t : ℕ => ∑' k, a k * q k ^ t) atTop (𝓝 0) := by
+  have lim : Tendsto (fun t : ℕ => ∑' k, a k * q k ^ t) atTop
+      (𝓝 (∑' _k : ℕ, (0:ℂ))) := by
+    apply tendsto_tsum_of_dominated_convergence
+      (f := fun (t k : ℕ) => a k * q k ^ t) (g := fun _ : ℕ => (0 : ℂ)) ha
+    · intro k
+      simpa using (tendsto_pow_atTop_nhds_zero_of_norm_lt_one (hq k)).const_mul (a k)
+    · apply Filter.Eventually.of_forall
+      intro t k
+      rw [norm_mul, norm_pow]
+      exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) (hq k).le)
+  simpa using lim
+
+/-- For full and regulated unitary images, the exact missing datum is
+one real mixed matrix element per vector of a dense spanning set. -/
+theorem overlap_defect {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    (x y : E) (hn : ‖x‖=‖y‖) :
+    ‖x-y‖^2 = 2*(‖y‖^2-(inner ℂ x y).re) := by
+  rw [@norm_sub_sq ℂ,hn]
+  ring
 
 end Induced
 #print axioms Induced.regular_side_moment
@@ -95,3 +120,5 @@ end Induced
 #print axioms Induced.postselection_proper
 #print axioms Induced.one_cut
 #print axioms Induced.cuts_total
+#print axioms Induced.laplace_tail
+#print axioms Induced.overlap_defect
