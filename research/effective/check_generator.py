@@ -28,3 +28,11 @@ for amplitude in (0., 1.):
     measured = (4*moment(h)-moment(2*h))/(2*h)
     print(f"A={amplitude:g} expected={expected:.9f} measured={measured:.9f}")
     assert abs(measured-expected) < 1.e-5
+
+# Positive Bessel zeros give the fifth-power growth of the short-time coefficient.
+n = 4096
+frequencies = jn_zeros(0, n)/R
+scaled = 4*np.sum(frequencies**2)*(1+frequencies.sum())/n**5
+limit = 2*np.pi**3/(3*R**3)
+print(f"N={n}, scaled derivative={scaled:.9f}, limiting coefficient={limit:.9f}")
+assert abs(scaled/limit-1) < .001

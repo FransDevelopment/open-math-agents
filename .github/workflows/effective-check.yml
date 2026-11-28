@@ -13,6 +13,7 @@ jobs:
         with:
           sparse-checkout: |
             /data/catalog.json
+            /tools/
             /statements/oeis-a182749.lean
             /reductions/oeis-a182749.R1.lean
             /research/DusartAnalytic.lean
@@ -36,6 +37,7 @@ jobs:
         working-directory: fc
         run: |
           cp ../research/effective/CapGenerator.lean .
+          set -euo pipefail
           lake env lean CapGenerator.lean | tee "$RUNNER_TEMP/cap"
           python3 ../research/effective/audit.py "$RUNNER_TEMP/cap" CapGenerator.lean
       - name: Extract and check elementary Chebyshev estimates
@@ -81,18 +83,30 @@ jobs:
           path: |
             fc/.lake/build/lib/lean/DusartFinite.olean
             fc/.lake/build/lib/lean/DusartPrimeCert.olean
+      - name: Project-check the H1 submission against its pending parent
+        run: |
+          mkdir -p proofs
+          cp research/effective/oeis-a182749.R1.H1.lean proofs/
+          OMA_FC="$PWD/fc" tools/check.sh proofs/oeis-a182749.R1.H1.lean "$RUNNER_TEMP/h1-verdict.json"
+          jq -e '.verdict == "accepted" and .theorem == "OMA.solution"' "$RUNNER_TEMP/h1-verdict.json"
       - name: Check finite and infinite families together
         working-directory: fc
         run: |
           set -euo pipefail
           lib=.lake/build/lib/lean
+          git init -q "$RUNNER_TEMP/primecert"
+          git -C "$RUNNER_TEMP/primecert" fetch -q --depth 1 https://github.com/b-mehta/PrimeCert 916ee9c35a57af128d5089a69172415051e700ca
+          git -C "$RUNNER_TEMP/primecert" checkout -q FETCH_HEAD
+          cp -R "$RUNNER_TEMP/primecert/PrimeCert" "$RUNNER_TEMP/primecert/PrimeCert.lean" .
+          printf '\n[[lean_lib]]\nname = "PrimeCert"\n' >> lakefile.toml
+          lake build PrimeCert
           mkdir -p "$lib/OMAStatements" "$lib/OMAReductions" OMAStatements OMAReductions
           cp ../statements/oeis-a182749.lean OMAStatements/S_oeis_a182749.lean
           cp ../reductions/oeis-a182749.R1.lean OMAReductions/R_oeis_a182749_R1.lean
           cp ../research/effective/Effective*.lean .
-          for m in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1 EffectiveFamilies EffectiveAssembly; do
+          for m in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1 EffectiveFamilies EffectiveAssembly EffectivePrefix; do
             lake env lean -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/assembly.log"
           done
-          python3 ../research/effective/audit.py "$RUNNER_TEMP/assembly.log" EffectiveAssembly.lean
+          python3 ../research/effective/audit.py "$RUNNER_TEMP/assembly.log" EffectivePrefix.lean
           test '${{ steps.cap.outcome }}' = success
           test '${{ steps.analytic.outcome }}' = success
