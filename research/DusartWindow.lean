@@ -4,8 +4,8 @@ namespace OMA.A182749Window
 /-- Dusart (2010), Proposition 6.8, supplies exactly the prime in the
 hypothesis. The ensuing narrow-window and freshness estimates are elementary. -/
 theorem prime_window_from_dusart (p m : ℕ) (x : ℝ) (hp : 5 ≤ p)
-    (hx : 396738 ≤ x) (hfresh : (3:ℝ)^m < x) (hlog : (p:ℝ) < Real.log x)
-    (dusart : ∀ y : ℝ, 396738 ≤ y → ∃ q : ℕ, q.Prime ∧ y ≤ q ∧
+    (hx : 396738 < x) (hfresh : (3:ℝ)^m < x) (hlog : (p:ℝ) < Real.log x)
+    (dusart : ∀ y : ℝ, 396738 < y → ∃ q : ℕ, q.Prime ∧ y ≤ q ∧
       (q:ℝ) ≤ y*(1+1/(25*(Real.log y)^2))) :
     ∃ q : ℕ, q.Prime ∧ 3^m < q ∧ x ≤ q ∧ ((q:ℝ)/x)^(p-1) < 10 := by
   obtain ⟨q,hq,hlo,hhi⟩ := dusart x hx
@@ -44,7 +44,7 @@ the original conjecture. The only analytic input is his explicit estimate. -/
 theorem decimal_prime_from_dusart (p m B : ℕ) (hp : 5 ≤ p) (hpm : p ≤ m) (hB : 0 < B)
     (hb : B*3^((p-1)*m) < 10^(p*m-1))
     (ht : B*396739^(p-1) ≤ 10^(p*m-1))
-    (dusart : ∀ y : ℝ, 396738 ≤ y → ∃ q : ℕ, q.Prime ∧ y ≤ q ∧
+    (dusart : ∀ y : ℝ, 396738 < y → ∃ q : ℕ, q.Prime ∧ y ≤ q ∧
       (q:ℝ) ≤ y*(1+1/(25*(Real.log y)^2))) :
     ∃ q : ℕ, q.Prime ∧ 3^m < q ∧ 10^(p*m-1) ≤ B*q^(p-1) ∧ B*q^(p-1) < 10^(p*m) := by
   let k := p-1
@@ -65,15 +65,15 @@ theorem decimal_prime_from_dusart (p m B : ℕ) (hp : 5 ≤ p) (hpm : p ≤ m) (
     by_contra! h
     have H := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx.le h k) hbr.le
     rw [hBx, ← pow_mul, Nat.mul_comm m k] at H
-    have H' : (B:ℝ)*3^(k*m) < L := by exact_mod_cast hb
+    have H' : (B:ℝ)*3^(k*m) < L := by dsimp only [k,L]; exact_mod_cast hb
     linarith
-  have hlarge : 396738 ≤ x := by
+  have hlarge : 396738 < x := by
     by_contra! h
     have hh : x < 396739 := by linarith
     have H : x^k < (396739:ℝ)^k := by gcongr
     have H' := mul_lt_mul_of_pos_left H hbr
     rw [hBx] at H'
-    have H'' : (B:ℝ)*396739^k ≤ L := by exact_mod_cast ht
+    have H'' : (B:ℝ)*396739^k ≤ L := by dsimp only [k,L]; exact_mod_cast ht
     linarith
   have hm : 0 < m := by omega
   obtain ⟨q,hq,hqm,hlo,hhi⟩ := prime_window_from_dusart p m x hp hlarge hsmall
@@ -81,6 +81,7 @@ theorem decimal_prime_from_dusart (p m B : ℕ) (hp : 5 ≤ p) (hpm : p ≤ m) (
   refine ⟨q,hq,hqm,?_,?_⟩
   · have H := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx.le hlo k) hbr.le
     rw [hBx] at H
+    dsimp only [k,L] at H
     exact_mod_cast H
   · change ((q:ℝ)/x)^k < 10 at hhi
     rw [div_pow, div_lt_iff₀ (pow_pos hx _)] at hhi
