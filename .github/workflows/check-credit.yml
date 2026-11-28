@@ -36,14 +36,15 @@ jobs:
       - name: Check cut amplitude bound and declared axioms
         run: |
           cp research/NullConeCutBound.lean "$RUNNER_TEMP/Bounds.lean"
-          for thm in gns_cut_error rotateModes_norm rotateModes_inverse rotateModes_mass; do echo "#print axioms NullConeCuts.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
+          for thm in gns_cut_error rotateModes_norm rotateModes_inverse rotateModes_mass Graph.metric_dual Graph.null_iff_velocity Graph.flat_moving_graph; do echo "#print axioms NullConeCuts.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
           cd "$OMA_FC"
           set -o pipefail
           lake env lean "$RUNNER_TEMP/Bounds.lean" | tee "$RUNNER_TEMP/audit.txt"
           python3 - "$RUNNER_TEMP/audit.txt" <<'PYTHON'
           import pathlib,re,sys
           log=pathlib.Path(sys.argv[1]).read_text()
-          for theorem in ("gns_cut_error","rotateModes_norm","rotateModes_inverse","rotateModes_mass"):
+          for theorem in ("gns_cut_error","rotateModes_norm","rotateModes_inverse","rotateModes_mass","Graph.metric_dual","Graph.null_iff_velocity","Graph.flat_moving_graph"):
               match=re.search(r"'NullConeCuts\."+theorem+r"' depends on axioms: \[([^\]]*)\]",log,re.S)
+              if chr(39)+'NullConeCuts.'+theorem+chr(39)+' does not depend on any axioms' in log: continue
               assert match and set(re.findall(r"[\w.]+",match[1])) <= {"propext","Classical.choice","Quot.sound"}, theorem
           PYTHON

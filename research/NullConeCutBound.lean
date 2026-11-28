@@ -51,10 +51,11 @@ end NullConeCuts
 
 namespace NullConeCuts
 
+open scoped ComplexOrder InnerProductSpace
+
 /-- Equation (4.31) in the GNS representation of the deformation algebra.
 The physical input is membership of each admissible relative S-matrix in the
 unitary group. Both estimates required by `amplitude_error` are derived here. -/
-open scoped InnerProductSpace in
 theorem gns_cut_error {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     (ω : A →ₚ[ℂ] ℂ) (S : ℕ → unitary A) (K : ℕ → Submodule ℂ ω.GNS)
     [∀ k, (K k).HasOrthogonalProjection] (x y : ℕ → ω.GNS) (φ : ω.GNS)
@@ -81,7 +82,7 @@ noncomputable def rotateModes {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ) 
 
 theorem rotateModes_norm {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ) (n : Fin N → ℕ) :
     ‖rotateModes t c n‖ = ‖c n‖ := by
-  simp [rotateModes, norm_mul, Complex.norm_exp]
+  simp [rotateModes, Complex.norm_exp]
 
 theorem rotateModes_inverse {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ) :
     rotateModes (-t) (rotateModes t c) = c := by
@@ -96,3 +97,47 @@ theorem rotateModes_mass {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ)
   simpa only [rotateModes_norm] using And.intro hc (Eq.refl (∑' n, ‖c n‖ ^ 2))
 
 end NullConeCuts
+
+namespace NullConeCuts.Graph
+
+/-- Components in (t,v,x,y) at one point, using orthonormal transverse axes. -/
+structure Components where
+  t : ℝ
+  v : ℝ
+  x : ℝ
+  y : ℝ
+
+/-- The metric (B.1) in this frame. -/
+def metric (F N Vx Vy : ℝ) (a b : Components) : ℝ :=
+  -F*a.t*b.t - N*(a.t*b.v+a.v*b.t)
+    + (a.x+Vx*a.t)*(b.x+Vx*b.t) + (a.y+Vy*a.t)*(b.y+Vy*b.t)
+
+/-- The covector N d(v-b) of (B.8a), evaluated on a tangent vector. -/
+def normal (N bt bx by' : ℝ) (a : Components) : ℝ :=
+  N*(a.v-bt*a.t-bx*a.x-by'*a.y)
+
+def raised (F N Vx Vy bt bx by' : ℝ) : Components :=
+  ⟨-1, F/N + bt - Vx*bx - Vy*by', Vx-N*bx, Vy-N*by'⟩
+
+theorem metric_dual (F N Vx Vy bt bx by' : ℝ) (hN : N ≠ 0) (a : Components) :
+    metric F N Vx Vy (raised F N Vx Vy bt bx by') a = normal N bt bx by' a := by
+  simp only [metric, raised, normal]
+  field_simp [hN] <;> ring
+
+/-- A graph motion keeps this normal null precisely for the velocity determined
+by (B.8d). This concerns a null boundary, including one bounding a cap. -/
+theorem null_iff_velocity (F N Vx Vy bt bx by' : ℝ) (hN : N ≠ 0) :
+    normal N bt bx by' (raised F N Vx Vy bt bx by') = 0 ↔
+    bt = Vx*bx + Vy*by' - F/(2*N) - N*(bx^2+by'^2)/2 := by
+  have eval : normal N bt bx by' (raised F N Vx Vy bt bx by') =
+      (2*N)*(bt - (Vx*bx + Vy*by' - F/(2*N) - N*(bx^2+by'^2)/2)) := by
+    simp only [normal, raised]
+    field_simp [hN] <;> ring
+  rw [eval, mul_eq_zero]
+  simp [hN, sub_eq_zero]
+
+/-- In the flat metric -2 dt dv + dx² + dy² the graph v=t fails the null test. -/
+theorem flat_moving_graph :
+    normal 1 1 0 0 (raised 0 1 0 0 1 0 0) = 2 := by norm_num [normal, raised]
+
+end NullConeCuts.Graph
