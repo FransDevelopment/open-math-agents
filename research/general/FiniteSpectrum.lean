@@ -32,7 +32,7 @@ theorem alloc_iff_bounded {n k : ℕ} (hn : 0 < n) : Alloc n k ↔
     have hτpos : 0 < B.divisors.card :=
       Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hB.ne'⟩
     have he' : e + 1 ≤ k := by
-      have h := Nat.mul_le_mul_right (e + 1) hτpos
+      have h := Nat.mul_le_mul_right (e + 1) (show 1 ≤ B.divisors.card from hτpos)
       simpa only [one_mul, hcount] using h
     have hτ : B.divisors.card ≤ k := by
       have h := Nat.mul_le_mul_left B.divisors.card (show 1 ≤ e + 1 by omega)
