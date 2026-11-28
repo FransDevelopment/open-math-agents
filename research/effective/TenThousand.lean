@@ -21,120 +21,120 @@ private theorem row_4913 : ∃ W, Candidate 4913 W := by
   have hq : q.Prime := prime_cert% [small {2}, pock (97095123069829121, 3, 2 ^ 30)]
   have hcard : (17^16 : ℕ).divisors.card = 17 := by
     exact single_card 17 16 (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=289) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=4913) (b:=17^16) (m:=17) (p:=289) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_5041 : ∃ W, Candidate 5041 W := by
   let q : ℕ := 14084507042253521126760563380281707536808571939638742180593371791228929
   have hq : q.Prime := prime_cert% [small {2}, pock (14084507042253521126760563380281707536808571939638742180593371791228929, 3, 2 ^ 118)]
   have hcard : (71^70 : ℕ).divisors.card = 71 := by
     exact single_card 71 70 (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=71) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=5041) (b:=71^70) (m:=71) (p:=71) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_5329 : ∃ W, Candidate 5329 W := by
   let q : ℕ := 1369863013698630136986301369863013714828608338159277892395194275583754241
   have hq : q.Prime := prime_cert% [small {2}, pock (1369863013698630136986301369863013714828608338159277892395194275583754241, 7, 2 ^ 121)]
   have hcard : (73^72 : ℕ).divisors.card = 73 := by
     exact single_card 73 72 (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=73) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=5329) (b:=73^72) (m:=73) (p:=73) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_5491 : ∃ W, Candidate 5491 W := by
   let q : ℕ := 588298522853576281334190185200653730851419824048562197865925355087876925253771051076734551674965805123619755423418617069142263225002223019593259564077978723630843964632158720944254331425911751835405488703802777354551585766847167437852373614175607404087635343681250492358199747258533068066042466776645633
   have hq : q.Prime := prime_cert% [small {2}, pock (588298522853576281334190185200653730851419824048562197865925355087876925253771051076734551674965805123619755423418617069142263225002223019593259564077978723630843964632158720944254331425911751835405488703802777354551585766847167437852373614175607404087635343681250492358199747258533068066042466776645633, 5, 2 ^ 504)]
   have hcard : (17^16 * 19^16 : ℕ).divisors.card = 289 := by
     exact pair_card 17 19 16 16 (by decide) (by decide) (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=19) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=5491) (b:=17^16 * 19^16) (m:=289) (p:=19) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_6137 : ∃ W, Candidate 6137 W := by
   let q : ℕ := 328399822247558779768927427036408973745949624368448138017971903413449845877281021628209658693521118572749297257633501480239952081459106116636677540516020474197805575100689962912585210446449111542724058761193383456124640021404203560930880954390511398418548520284606550188623691819907943330215499220377131692589833984927117064798774398812161
   have hq : q.Prime := prime_cert% [small {2}, pock (328399822247558779768927427036408973745949624368448138017971903413449845877281021628209658693521118572749297257633501480239952081459106116636677540516020474197805575100689962912585210446449111542724058761193383456124640021404203560930880954390511398418548520284606550188623691819907943330215499220377131692589833984927117064798774398812161, 3, 2 ^ 564)]
   have hcard : (19^18 * 17^16 : ℕ).divisors.card = 323 := by
     exact pair_card 19 17 18 16 (by decide) (by decide) (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=19) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=6137) (b:=19^18 * 17^16) (m:=323) (p:=19) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_6241 : ∃ W, Candidate 6241 W := by
   let q : ℕ := 1265822784810126582278481012658227848207940514729636549604960686909049534414849
   have hq : q.Prime := prime_cert% [small {2}, pock (1265822784810126582278481012658227848207940514729636549604960686909049534414849, 3, 2 ^ 131)]
   have hcard : (79^78 : ℕ).divisors.card = 79 := by
     exact single_card 79 78 (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=79) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=6241) (b:=79^78) (m:=79) (p:=79) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_6647 : ∃ W, Candidate 6647 W := by
   let q : ℕ := 1605793260986449615171450497405580501524810660462627725815533460749451782602387209627860437076355427479817560296761215620931070095702655412117181822932184260590455748123650889252412758800851650348823851471105452218811165823940720262347587821980397421466097186604974382279122684984687111582054598311937
   have hq : q.Prime := prime_cert% [small {2}, pock (1605793260986449615171450497405580501524810660462627725815533460749451782602387209627860437076355427479817560296761215620931070095702655412117181822932184260590455748123650889252412758800851650348823851471105452218811165823940720262347587821980397421466097186604974382279122684984687111582054598311937, 3, 2 ^ 500)]
   have hcard : (17^16 * 23^16 : ℕ).divisors.card = 289 := by
     exact pair_card 17 23 16 16 (by decide) (by decide) (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=23) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=6647) (b:=17^16 * 23^16) (m:=289) (p:=23) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_6859 : ∃ W, Candidate 6859 W := by
   let q : ℕ := 9684168555372740609
   have hq : q.Prime := prime_cert% [small {2}, pock (9684168555372740609, 3, 2 ^ 33)]
   have hcard : (19^18 : ℕ).divisors.card = 19 := by
     exact single_card 19 18 (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=361) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=6859) (b:=19^18) (m:=19) (p:=361) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_6889 : ∃ W, Candidate 6889 W := by
   let q : ℕ := 12048192771084337349397590361445783132544279032932396395995599224437848602293829633
   have hq : q.Prime := prime_cert% [small {2}, pock (12048192771084337349397590361445783132544279032932396395995599224437848602293829633, 3, 2 ^ 138)]
   have hcard : (83^82 : ℕ).divisors.card = 83 := by
     exact single_card 83 82 (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=83) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=6889) (b:=83^82) (m:=83) (p:=83) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_7921 : ∃ W, Candidate 7921 W := by
   let q : ℕ := 11235955056179775280898876404494382022471945249301303468323029301258243448950914591752193
   have hq : q.Prime := prime_cert% [small {2}, pock (11235955056179775280898876404494382022471945249301303468323029301258243448950914591752193, 5, 2 ^ 148)]
   have hcard : (89^88 : ℕ).divisors.card = 89 := by
     exact single_card 89 88 (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=89) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=7921) (b:=89^88) (m:=89) (p:=89) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_8303 : ∃ W, Candidate 8303 W := by
   let q : ℕ := 1596770353456287684192090186766067929368068567803603643029424481355928492177861007976896360467734915079984091644149841075285810892559349150770777218217404839660921661436814479646328686793724600007967940316079592466553505200243529697687770922611032636704456363999795498223307161301980335043317761999519773717588482309899806243638023600853774138146764366391365573014085106139137
   have hq : q.Prime := prime_cert% [small {2}, pock (1596770353456287684192090186766067929368068567803603643029424481355928492177861007976896360467734915079984091644149841075285810892559349150770777218217404839660921661436814479646328686793724600007967940316079592466553505200243529697687770922611032636704456363999795498223307161301980335043317761999519773717588482309899806243638023600853774138146764366391365573014085106139137, 5, 2 ^ 625)]
   have hcard : (19^18 * 23^18 : ℕ).divisors.card = 361 := by
     exact pair_card 19 23 18 18 (by decide) (by decide) (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=23) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=8303) (b:=19^18 * 23^18) (m:=361) (p:=23) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_8381 : ∃ W, Candidate 8381 W := by
   let q : ℕ := 5583989816000604205161982304670892110349903753962846139782974451185451492409145960355574135836575040662682488907639003259557427686046203770522353072794453038475808676049970590285049436510303634076345699149713964932856802534996705036596738446673967889763407888092437144897498875117407227575298686977
   have hq : q.Prime := prime_cert% [small {2}, pock (5583989816000604205161982304670892110349903753962846139782974451185451492409145960355574135836575040662682488907639003259557427686046203770522353072794453038475808676049970590285049436510303634076345699149713964932856802534996705036596738446673967889763407888092437144897498875117407227575298686977, 5, 2 ^ 496)]
   have hcard : (17^16 * 29^16 : ℕ).divisors.card = 289 := by
     exact pair_card 17 29 16 16 (by decide) (by decide) (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=29) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=8381) (b:=17^16 * 29^16) (m:=289) (p:=29) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_8959 : ∃ W, Candidate 8959 W := by
   let q : ℕ := 1407238382082434119490851339715074002487115297311422941331167819101652273332120515746599958159460947579595929240986890611542382787053586817376587644451776444563425424890200034147551592455115188435453853314383652620839112520134551954163584853571378746156550073898859068984861719665353970024657715201
   have hq : q.Prime := prime_cert% [small {2}, pock (1407238382082434119490851339715074002487115297311422941331167819101652273332120515746599958159460947579595929240986890611542382787053586817376587644451776444563425424890200034147551592455115188435453853314383652620839112520134551954163584853571378746156550073898859068984861719665353970024657715201, 19, 2 ^ 495)]
   have hcard : (17^16 * 31^16 : ℕ).divisors.card = 289 := by
     exact pair_card 17 31 16 16 (by decide) (by decide) (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=31) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=8959) (b:=17^16 * 31^16) (m:=289) (p:=31) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_8993 : ∃ W, Candidate 8993 W := by
   let q : ℕ := 29557857322183630012134936456904551350232848077899333618654790521620354868372260290187468844460400174420477035786357850967179591505731940268641906861121430072908589872458807586206778631426542076269777882565255521760160966180092304818842298989004300334009749629294406880824340497234279868252743253137869016542705665592076709764542592001182690151665779039180961180224365650584492811789061336283113897905356801
   have hq : q.Prime := prime_cert% [small {2}, pock (29557857322183630012134936456904551350232848077899333618654790521620354868372260290187468844460400174420477035786357850967179591505731940268641906861121430072908589872458807586206778631426542076269777882565255521760160966180092304818842298989004300334009749629294406880824340497234279868252743253137869016542705665592076709764542592001182690151665779039180961180224365650584492811789061336283113897905356801, 7, 2 ^ 677)]
   have hcard : (23^22 * 17^16 : ℕ).divisors.card = 391 := by
     exact pair_card 23 17 22 16 (by decide) (by decide) (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=23) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=8993) (b:=23^22 * 17^16) (m:=391) (p:=23) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private theorem row_9409 : ∃ W, Candidate 9409 W := by
   let q : ℕ := 1030927835051546391752577319587628865979381443529084061871380302159058455064778777610761741008897
   have hq : q.Prime := prime_cert% [small {2}, pock (1030927835051546391752577319587628865979381443529084061871380302159058455064778777610761741008897, 5, 2 ^ 161)]
   have hcard : (97^96 : ℕ).divisors.card = 97 := by
     exact single_card 97 96 (by decide)
-  exact ⟨_, candidate_of_prime_power_window (p:=97) (by decide) (by decide)
-    (by decide) hcard hq (by decide) (by decide) (by decide)⟩
+  exact ⟨_, candidate_of_prime_power_window (n:=9409) (b:=97^96) (m:=97) (p:=97) (q:=q) (by decide) (by decide)
+    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
 private abbrev Listed (n : ℕ) : Prop :=
   n = 4913 ∨ n = 5041 ∨ n = 5329 ∨ n = 5491 ∨ n = 6137 ∨

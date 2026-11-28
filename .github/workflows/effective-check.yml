@@ -44,6 +44,9 @@ jobs:
           cp ../research/effective/PositiveCut.lean .
           lake env lean -o .lake/build/lib/lean/PositiveCut.olean PositiveCut.lean | tee "$RUNNER_TEMP/positive"
           python3 ../research/effective/audit.py "$RUNNER_TEMP/positive" PositiveCut.lean
+          cp ../research/effective/SmearedCut.lean .
+          lake env lean SmearedCut.lean | tee "$RUNNER_TEMP/smeared"
+          python3 ../research/effective/audit.py "$RUNNER_TEMP/smeared" SmearedCut.lean
       - name: Extract and check elementary Chebyshev estimates
         id: analytic
         continue-on-error: true

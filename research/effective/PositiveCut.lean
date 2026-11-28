@@ -50,7 +50,7 @@ theorem pair_error (x c w C a b : ℝ) (hx : 1 ≤ x) (hc : 0 ≤ c)
     _ ≤ (2*(2*C+c))/(x*(x+1)) := (div_le_div_iff₀ hs hpos).2 (by nlinarith only [hh])
     _ = _ := by ring
 
-def harmonic (N : ℕ) : ℝ := ∑ k ∈ Finset.range N, 1/((k:ℝ)+1)
+noncomputable def harmonic (N : ℕ) : ℝ := ∑ k ∈ Finset.range N, 1/((k:ℝ)+1)
 
 theorem bounded_difference (p : ℕ → ℝ) (c B : ℝ) (hB : 0 ≤ B)
     (hp : ∀ k : ℕ, |p k-c/((k:ℝ)+1)| ≤ B*(1/((k:ℝ)+1)-1/((k:ℝ)+2))) :
@@ -84,8 +84,8 @@ theorem divergent (s : ℕ → ℝ) (c B : ℝ) (hc : 0 < c)
   have hl := (abs_le.mp (hs n)).1
   linarith
 
-#print axioms paired_model
-#print axioms pair_error
-#print axioms bounded_difference
-#print axioms divergent
+#print axioms PositiveCut.paired_model
+#print axioms PositiveCut.pair_error
+#print axioms PositiveCut.bounded_difference
+#print axioms PositiveCut.divergent
 end PositiveCut

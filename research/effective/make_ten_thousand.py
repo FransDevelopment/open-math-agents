@@ -55,8 +55,8 @@ def emit(n, p, r, sieve):
     else:
         (v,e),(w,f)=bases
         print(f'    exact pair_card {v} {w} {e} {f} (by decide) (by decide) (by decide)')
-    print(f'  exact ⟨_, candidate_of_prime_power_window (p:={t}) (by decide) (by decide)')
-    print('    (by decide) hcard hq (by decide) (by decide) (by decide)⟩\n')
+    print(f'  exact ⟨_, candidate_of_prime_power_window (n:={n}) (b:={base_expr}) (m:={n//t}) (p:={t}) (q:=q) (by decide) (by decide)')
+    print('    (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩\n')
 
 
 if __name__ == '__main__':
