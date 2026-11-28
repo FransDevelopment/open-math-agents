@@ -66,3 +66,24 @@ for fraction in (.15,.5,.82):
     err = np.max(abs(energy(T)+side-initial))/np.max(abs(initial))
     print(f"T/R={fraction:g}, relative energy-matrix error={err:.2g}")
     assert err < 2e-12
+
+# Smooth terminal Cauchy data in the discarded annulus: both restricted
+# perturbations and all their boundary jets vanish for the limiting bump.
+radial_nodes, radial_weights = roots_legendre(400)
+r = (radial_nodes+1)*R/2
+measure = radial_weights*r*R/2
+xi = (r/R-.75)/.12
+bump = np.zeros_like(r)
+inside = np.abs(xi)<1
+bump[inside] = np.exp(1-1/(1-xi[inside]**2))
+eigen = jn_zeros(0,128)
+profiles_R = j0(np.outer(r/R,eigen))/(R*np.abs(j1(eigen))/np.sqrt(2))
+coeff = profiles_R.T @ (measure*bump)
+disk_r = (radial_nodes+1)*R/4
+disk_measure = radial_weights*disk_r*R/4
+profiles_half = j0(np.outer(disk_r/R,eigen))/(R*np.abs(j1(eigen))/np.sqrt(2))
+for count in [8,32,128]:
+    projected = profiles_half[:,:count] @ coeff[:count]
+    leakage = disk_measure @ (projected**2)/(coeff[:count] @ coeff[:count])
+    print(f"annular pair N={count}, fraction of symplectic pairing on disk={leakage:.3g}")
+assert leakage < 1e-7

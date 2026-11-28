@@ -104,6 +104,17 @@ theorem singular_near_zero (f : ℝ → ℝ) (h0 : f 0 = 1)
   · rw [hf _ hp.ne', h0]
     norm_num
 
+/-- Any bilinear cut form (including one with local edge variables) vanishes
+on a perturbation whose entire restriction is zero. A nonzero incoming
+pairing on such a pair is incompatible with symplectic pullback. -/
+theorem annulus_obstructs_pullback {X Y : Type*} [Zero Y]
+    (res : X → Y) (win : X → X → ℝ) (wcut : Y → Y → ℝ)
+    (hw0 : ∀ y, wcut 0 y = 0) (u v : X) (hu : res u = 0)
+    (hnz : win u v ≠ 0) :
+    ¬ ∀ a b, win a b = wcut (res a) (res b) := by
+  intro h
+  exact hnz (by rw [h u v, hu, hw0])
+
 end CapFlux
 #print axioms CapFlux.disk_wronskian
 #print axioms CapFlux.flux_required
@@ -115,3 +126,4 @@ end CapFlux
 #print axioms CapFlux.complete_data_injective
 #print axioms CapFlux.sharp_gaussian_limit
 #print axioms CapFlux.singular_near_zero
+#print axioms CapFlux.annulus_obstructs_pullback

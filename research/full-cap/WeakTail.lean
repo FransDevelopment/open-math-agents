@@ -141,7 +141,14 @@ theorem tail_of_rosser_schoenfeld
   constructor <;> linarith [show z*(1-1/(2*Real.log z)) = z-z/(2*Real.log z) by ring,
     show z*(1+1/(2*Real.log z)) = z+z/(2*Real.log z) by ring]
 
+theorem diagonal_of_rosser_schoenfeld
+    (lo : ∀ z : ℝ, 563 ≤ z → z*(1-1/(2*Real.log z)) < Chebyshev.theta z)
+    (hi : ∀ z : ℝ, 1 < z → Chebyshev.theta z < z*(1+1/(2*Real.log z))) :
+    type_of% @OMA.S_oeis_a182749.main :=
+  diagonal_of_theta (tail_of_rosser_schoenfeld lo hi)
+
 end WeakTail
 #print axioms WeakTail.prime_window
 #print axioms WeakTail.diagonal_of_theta
 #print axioms WeakTail.tail_of_rosser_schoenfeld
+#print axioms WeakTail.diagonal_of_rosser_schoenfeld
