@@ -31,9 +31,11 @@ def generate():
         emit(n, p, r, primes)
         if i % 10 == 0:
             print(f"Generated {i}/{len(rows)} prime certificates", file=sys.stderr, flush=True)
-    print("private abbrev Listed (n : ℕ) : Prop :=")
-    print(" ∨\n".join("  n = " + str(n) for n, _, _ in rows))
+    print("private def indices : List ℕ := [" + ", ".join(str(n) for n, _, _ in rows) + "]")
+    print("private abbrev Listed (n : ℕ) : Prop := n ∈ indices")
+    print("private instance (n : ℕ) : Decidable (Listed n) := inferInstanceAs (Decidable (n ∈ indices))")
     print("\nprivate theorem listed_candidate (n : ℕ) (h : Listed n) : ∃ W, Candidate n W := by")
+    print("  simp only [Listed, indices, List.mem_cons, List.not_mem_nil, or_false] at h")
     print("  rcases h with " + " | ".join("rfl" for _ in rows))
     for n, _, _ in rows:
         print(f"  · exact row_{n}")
@@ -46,9 +48,8 @@ def generate():
         lo = j * size
         print(f"""
 private theorem block_{j} : ∀ (i : Fin {size}) (k : Fin {k_bound}),
-    let p := {lo} + i.val
-    14 ≤ p → {LOW} < p*p*k.val → p*p*k.val ≤ {LIMIT} →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel""")
+    14 ≤ {lo} + i.val → {LOW} < ({lo}+i.val)*({lo}+i.val)*k.val → ({lo}+i.val)*({lo}+i.val)*k.val ≤ {LIMIT} →
+    13 < (({lo}+i.val)*({lo}+i.val)*k.val).minFac → Listed (({lo}+i.val)*({lo}+i.val)*k.val) := by decide +kernel""")
     print(f"""
 private theorem exhaustive (p k : ℕ) (hp : p < {p_bound}) (hk : k < {k_bound})
     (h14 : 14 ≤ p) (hlo : {LOW} < p*p*k) (hhi : p*p*k ≤ {LIMIT})

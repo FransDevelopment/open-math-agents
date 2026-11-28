@@ -128,6 +128,20 @@ theorem diagonal_of_theta (H : ThetaTail) : type_of% @OMA.S_oeis_a182749.main :=
     exact ⟨_,candidate_of_prime_power_window hp.pos hnpm hdiv hcard hq
       (hfresh q hq hmq) (hnpm.symm ▸ hl) (hnpm.symm ▸ hu')⟩
 
+/-- Rosser and Schoenfeld (1962), Theorem 4, equations (3.14) and (3.15),
+are stated here as inputs so their exact thresholds can be audited. -/
+theorem tail_of_rosser_schoenfeld
+    (lo : ∀ z : ℝ, 563 ≤ z → z*(1-1/(2*Real.log z)) < Chebyshev.theta z)
+    (hi : ∀ z : ℝ, 1 < z → Chebyshev.theta z < z*(1+1/(2*Real.log z))) : ThetaTail := by
+  intro z hz
+  have h563 : (563:ℝ) ≤ z := (by norm_num : (563:ℝ) ≤ 3^174).trans hz.le
+  have hl := lo z h563
+  have hh := hi z (by linarith)
+  apply abs_le.mpr
+  constructor <;> linarith [show z*(1-1/(2*Real.log z)) = z-z/(2*Real.log z) by ring,
+    show z*(1+1/(2*Real.log z)) = z+z/(2*Real.log z) by ring]
+
 end WeakTail
 #print axioms WeakTail.prime_window
 #print axioms WeakTail.diagonal_of_theta
+#print axioms WeakTail.tail_of_rosser_schoenfeld

@@ -551,76 +551,12 @@ private theorem row_29963 : ∃ W, Candidate 29963 W := by
   exact ⟨_, candidate_of_prime_power_window (n:=29963) (b:=19^18 * 83^18) (m:=361) (p:=83) (q:=q) (by decide) (by decide)
     (by decide) hcard hq (by dsimp only [q]; decide) (by dsimp only [q]; decide) (by dsimp only [q]; decide)⟩
 
-private abbrev Listed (n : ℕ) : Prop :=
-  n = 10051 ∨
-  n = 10201 ∨
-  n = 10469 ∨
-  n = 10609 ∨
-  n = 10693 ∨
-  n = 11191 ∨
-  n = 11449 ∨
-  n = 11849 ∨
-  n = 11881 ∨
-  n = 12167 ∨
-  n = 12427 ∨
-  n = 12769 ∨
-  n = 13357 ∨
-  n = 13583 ∨
-  n = 14297 ∨
-  n = 14801 ∨
-  n = 15317 ∨
-  n = 15341 ∨
-  n = 15523 ∨
-  n = 15979 ∨
-  n = 16129 ∨
-  n = 16337 ∨
-  n = 16399 ∨
-  n = 16967 ∨
-  n = 17051 ∨
-  n = 17161 ∨
-  n = 17629 ∨
-  n = 18259 ∨
-  n = 18769 ∨
-  n = 19133 ∨
-  n = 19321 ∨
-  n = 19343 ∨
-  n = 19363 ∨
-  n = 19573 ∨
-  n = 20519 ∨
-  n = 21097 ∨
-  n = 21299 ∨
-  n = 21689 ∨
-  n = 22021 ∨
-  n = 22103 ∨
-  n = 22201 ∨
-  n = 22747 ∨
-  n = 22801 ∨
-  n = 22831 ∨
-  n = 23273 ∨
-  n = 23987 ∨
-  n = 24187 ∨
-  n = 24389 ∨
-  n = 24649 ∨
-  n = 24863 ∨
-  n = 25631 ∨
-  n = 25721 ∨
-  n = 26011 ∨
-  n = 26071 ∨
-  n = 26353 ∨
-  n = 26569 ∨
-  n = 27869 ∨
-  n = 27889 ∨
-  n = 28033 ∨
-  n = 28037 ∨
-  n = 28519 ∨
-  n = 28577 ∨
-  n = 29189 ∨
-  n = 29767 ∨
-  n = 29791 ∨
-  n = 29929 ∨
-  n = 29963
+private def indices : List ℕ := [10051, 10201, 10469, 10609, 10693, 11191, 11449, 11849, 11881, 12167, 12427, 12769, 13357, 13583, 14297, 14801, 15317, 15341, 15523, 15979, 16129, 16337, 16399, 16967, 17051, 17161, 17629, 18259, 18769, 19133, 19321, 19343, 19363, 19573, 20519, 21097, 21299, 21689, 22021, 22103, 22201, 22747, 22801, 22831, 23273, 23987, 24187, 24389, 24649, 24863, 25631, 25721, 26011, 26071, 26353, 26569, 27869, 27889, 28033, 28037, 28519, 28577, 29189, 29767, 29791, 29929, 29963]
+private abbrev Listed (n : ℕ) : Prop := n ∈ indices
+private instance (n : ℕ) : Decidable (Listed n) := inferInstanceAs (Decidable (n ∈ indices))
 
 private theorem listed_candidate (n : ℕ) (h : Listed n) : ∃ W, Candidate n W := by
+  simp only [Listed, indices, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact row_10051
   · exact row_10201
@@ -691,59 +627,48 @@ private theorem listed_candidate (n : ℕ) (h : Listed n) : ∃ W, Candidate n W
   · exact row_29963
 
 private theorem block_0 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 0 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 0 + i.val → 10000 < (0+i.val)*(0+i.val)*k.val → (0+i.val)*(0+i.val)*k.val ≤ 30000 →
+    13 < ((0+i.val)*(0+i.val)*k.val).minFac → Listed ((0+i.val)*(0+i.val)*k.val) := by decide +kernel
 
 private theorem block_1 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 16 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 16 + i.val → 10000 < (16+i.val)*(16+i.val)*k.val → (16+i.val)*(16+i.val)*k.val ≤ 30000 →
+    13 < ((16+i.val)*(16+i.val)*k.val).minFac → Listed ((16+i.val)*(16+i.val)*k.val) := by decide +kernel
 
 private theorem block_2 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 32 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 32 + i.val → 10000 < (32+i.val)*(32+i.val)*k.val → (32+i.val)*(32+i.val)*k.val ≤ 30000 →
+    13 < ((32+i.val)*(32+i.val)*k.val).minFac → Listed ((32+i.val)*(32+i.val)*k.val) := by decide +kernel
 
 private theorem block_3 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 48 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 48 + i.val → 10000 < (48+i.val)*(48+i.val)*k.val → (48+i.val)*(48+i.val)*k.val ≤ 30000 →
+    13 < ((48+i.val)*(48+i.val)*k.val).minFac → Listed ((48+i.val)*(48+i.val)*k.val) := by decide +kernel
 
 private theorem block_4 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 64 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 64 + i.val → 10000 < (64+i.val)*(64+i.val)*k.val → (64+i.val)*(64+i.val)*k.val ≤ 30000 →
+    13 < ((64+i.val)*(64+i.val)*k.val).minFac → Listed ((64+i.val)*(64+i.val)*k.val) := by decide +kernel
 
 private theorem block_5 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 80 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 80 + i.val → 10000 < (80+i.val)*(80+i.val)*k.val → (80+i.val)*(80+i.val)*k.val ≤ 30000 →
+    13 < ((80+i.val)*(80+i.val)*k.val).minFac → Listed ((80+i.val)*(80+i.val)*k.val) := by decide +kernel
 
 private theorem block_6 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 96 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 96 + i.val → 10000 < (96+i.val)*(96+i.val)*k.val → (96+i.val)*(96+i.val)*k.val ≤ 30000 →
+    13 < ((96+i.val)*(96+i.val)*k.val).minFac → Listed ((96+i.val)*(96+i.val)*k.val) := by decide +kernel
 
 private theorem block_7 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 112 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 112 + i.val → 10000 < (112+i.val)*(112+i.val)*k.val → (112+i.val)*(112+i.val)*k.val ≤ 30000 →
+    13 < ((112+i.val)*(112+i.val)*k.val).minFac → Listed ((112+i.val)*(112+i.val)*k.val) := by decide +kernel
 
 private theorem block_8 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 128 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 128 + i.val → 10000 < (128+i.val)*(128+i.val)*k.val → (128+i.val)*(128+i.val)*k.val ≤ 30000 →
+    13 < ((128+i.val)*(128+i.val)*k.val).minFac → Listed ((128+i.val)*(128+i.val)*k.val) := by decide +kernel
 
 private theorem block_9 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 144 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 144 + i.val → 10000 < (144+i.val)*(144+i.val)*k.val → (144+i.val)*(144+i.val)*k.val ≤ 30000 →
+    13 < ((144+i.val)*(144+i.val)*k.val).minFac → Listed ((144+i.val)*(144+i.val)*k.val) := by decide +kernel
 
 private theorem block_10 : ∀ (i : Fin 16) (k : Fin 154),
-    let p := 160 + i.val
-    14 ≤ p → 10000 < p*p*k.val → p*p*k.val ≤ 30000 →
-    13 < (p*p*k.val).minFac → Listed (p*p*k.val) := by decide +kernel
+    14 ≤ 160 + i.val → 10000 < (160+i.val)*(160+i.val)*k.val → (160+i.val)*(160+i.val)*k.val ≤ 30000 →
+    13 < ((160+i.val)*(160+i.val)*k.val).minFac → Listed ((160+i.val)*(160+i.val)*k.val) := by decide +kernel
 
 private theorem exhaustive (p k : ℕ) (hp : p < 174) (hk : k < 154)
     (h14 : 14 ≤ p) (hlo : 10000 < p*p*k) (hhi : p*p*k ≤ 30000)

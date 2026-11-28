@@ -28,7 +28,9 @@ theorem linear_rate (K E u : ℝ) :
     HasDerivAt (fun a : ℝ => 4*a^2*K-2*(a^2*E+a*u)) (-2*u) 0 := by
   have hpow : HasDerivAt (fun a : ℝ => a^2) 0 0 := by simpa using (hasDerivAt_pow 2 (0:ℝ))
   have hlin := (hasDerivAt_id (0:ℝ)).mul_const u
-  simpa using (((hpow.const_mul 4).mul_const K).sub (((hpow.mul_const E).add hlin).const_mul 2))
+  have hd : 4*(0:ℝ)*K-2*(0*E+1*u) = -2*u := by ring
+  rw [← hd]
+  exact (((hpow.const_mul 4).mul_const K).sub (((hpow.mul_const E).add hlin).const_mul 2))
 
 /-- A real incoming mode has positive history trace under the first-root
 condition. Its two endpoint rim values can both be zero. -/
