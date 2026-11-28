@@ -57,7 +57,6 @@ theorem quadrature_product (q a c d e n x : ℂ) :
     convert (((hasDerivAt_id x).add_const q).const_mul d).add
       ((hasDerivAt_id x).const_mul (4*Complex.I*e)) using 1 <;> try rfl
     all_goals try norm_num
-    all_goals ring
   have hf : quadrature q d e (packet n) = fun y => multiplier q d e y * packet n y :=
     funext (quadrature_packet q d e n)
   have hp : deriv (fun y => multiplier q d e y * packet n y) x = _ :=
