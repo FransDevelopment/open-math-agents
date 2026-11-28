@@ -1,0 +1,75 @@
+name: General divisor spectra and exact linear Weyl evolution
+on:
+  push:
+    branches: [research/divisor-spectrum-and-weyl]
+permissions:
+  contents: read
+env:
+  PNT_REV: 55270df807213fc3584523d09e0311d7dc073ff5
+  LEAN_NUM_THREADS: 3
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /data/catalog.json
+            /statements/oeis-a182749.lean
+            /reductions/oeis-a182749.R1.lean
+            /research/DusartAnalytic.lean
+            /research/theta/ThetaEventual.lean
+            /research/effective/
+            /research/general/
+          sparse-checkout-cone-mode: false
+      - name: Verify Lean and Mathlib pins
+        run: |
+          git init -q pnt
+          git -C pnt fetch -q --depth=1 https://github.com/AlexKontorovich/PrimeNumberTheoremAnd "$PNT_REV"
+          git -C pnt checkout -q FETCH_HEAD
+          fc=$(jq -r '.meta.upstreamCommit' data/catalog.json)
+          for file in lean-toolchain lake-manifest.json; do
+            curl -fsSL "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/$fc/$file" -o "$RUNNER_TEMP/$file"
+          done
+          cmp "$RUNNER_TEMP/lean-toolchain" pnt/lean-toolchain
+          test "$(jq -r '.packages[]|select(.name=="mathlib")|.rev' "$RUNNER_TEMP/lake-manifest.json")" = "$(jq -r '.packages[]|select(.name=="mathlib")|.rev' pnt/lake-manifest.json)"
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan.sh"
+          sh "$RUNNER_TEMP/elan.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Load pinned Mathlib
+        working-directory: pnt
+        run: lake exe cache get
+      - uses: actions/cache/restore@v4
+        id: medium
+        with:
+          key: pnt-medium-55270df-v1
+          path: |
+            pnt/.lake/build
+            pnt/.lake/packages/LeanArchitect/.lake/build
+
+      - name: Build the pinned analytic theorem
+        working-directory: pnt
+        run: lake build PrimeNumberTheoremAnd.MediumPNT
+      - uses: actions/cache/save@v4
+        if: steps.medium.outputs.cache-hit != 'true'
+        with:
+          key: pnt-medium-55270df-v1
+          path: |
+            pnt/.lake/build
+            pnt/.lake/packages/LeanArchitect/.lake/build
+      - name: Check all declarations and inspect axiom closures
+        working-directory: pnt
+        run: |
+          set -euo pipefail
+          lib=.lake/build/lib/lean
+          cp ../research/theta/ThetaEventual.lean ../research/DusartAnalytic.lean ../research/effective/{PositiveCut,SmearedCut}.lean ../research/general/*.lean .
+          failed=0
+          for m in DusartAnalytic ThetaEventual PositiveCut SmearedCut WeylCap PrimePlacement DivisorSpectrum GeneralAssembly; do
+            if lake env lean -DmaxErrors=6 -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/$m.log"; then
+              python3 ../research/effective/audit.py "$RUNNER_TEMP/$m.log" "$m.lean" || failed=1
+            else
+              failed=1
+            fi
+          done
+          exit "$failed"
