@@ -1,5 +1,8 @@
 import Mathlib
 
+set_option maxRecDepth 65536
+set_option maxHeartbeats 4000000
+
 namespace DusartFinite
 
 def Window (x : ℝ) : Prop :=
@@ -33,9 +36,9 @@ private theorem witness (stop gap : ℕ) (qs : List ℕ) (a : ℕ)
     · exact ih q hc.2 (le_of_not_gt h)
 
 private theorem log_anchor : Real.log 400000 ≤ 129/10 := by
-  have he : (2718 / 1000 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  have he : (271828 / 100000 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
   have hp : (400000 : ℝ)^10 < (Real.exp 1)^129 :=
-    lt_of_lt_of_le (by norm_num : (400000 : ℝ)^10 < (2718/1000 : ℝ)^129)
+    lt_of_lt_of_le (by norm_num : (400000 : ℝ)^10 < (271828/100000 : ℝ)^129)
       (pow_le_pow_left₀ (by norm_num) he 129)
   have h := Real.log_lt_log (by positivity) hp
   rw [Real.log_pow, Real.log_pow, Real.log_exp] at h
@@ -66,12 +69,20 @@ theorem certified_band (a stop gap : ℕ) (qs : List ℕ) (hc : valid stop gap a
   have hwidth := (le_div_iff₀ (by positivity : 0 < 25*(Real.log x)^2)).mpr hsmall
   obtain ⟨q,hp,hl,hu⟩ := witness stop gap qs a hc x hax hxs
   refine ⟨q,hp,hl,hu.trans ?_⟩
-  calc x + (gap:ℝ) ≤ x + x/(25*(Real.log x)^2) := add_le_add_left hwidth _
+  calc x + (gap:ℝ) ≤ x + x/(25*(Real.log x)^2) := by linarith only [hwidth]
        _ = _ := by ring
 
-theorem finite_interval : Range 396738 396833 :=
-  certified_band _ _ 95 [396833] (by decide) (by decide) (by decide)
-
+private theorem cert_band_0 : Range 396738 398119 :=
+  certified_band 396738 398119 95 [396833, 396919, 397013, 397099, 397183, 397259, 397351, 397433, 397519, 397597, 397687, 397763, 397849, 397939, 398033, 398119]
+    (by decide) (by decide) (by decide)
+private theorem cert_band_1 : Range 398119 399439 :=
+  certified_band 398119 399439 94 [398213, 398303, 398393, 398477, 398569, 398627, 398711, 398771, 398863, 398941, 399031, 399107, 399197, 399283, 399353, 399439]
+    (by decide) (by decide) (by decide)
+private theorem cert_band_2 : Range 399439 400000 :=
+  certified_band 399439 400000 96 [399527, 399617, 399691, 399787, 399871, 399953, 400033]
+    (by decide) (by decide) (by decide)
+private theorem cert_join_0_0 : Range 396738 399439 := join cert_band_0 cert_band_1
+private theorem cert_join_1_0 : Range 396738 400000 := join cert_join_0_0 cert_band_2
+theorem finite_interval : Range 396738 400000 := cert_join_1_0
 end DusartFinite
-
 #print axioms DusartFinite.finite_interval
