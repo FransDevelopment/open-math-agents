@@ -1,0 +1,136 @@
+name: Verify shrinking-cap Gaussian matching and exact divisor families
+on:
+  push:
+    branches: [research/cut-matching]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /data/catalog.json
+            /tools/
+            /statements/oeis-a182749.lean
+            /reductions/oeis-a182749.R1.lean
+            /research/DusartAnalytic.lean
+            /research/dusart/
+            /research/effective/
+            /research/matching/
+            /research/full-cap/
+          sparse-checkout-cone-mode: false
+      - name: Load the exact project toolchain
+        run: |
+          pin=$(jq -r .meta.upstreamCommit data/catalog.json)
+          git init -q fc
+          git -C fc fetch -q --depth 1 https://github.com/google-deepmind/formal-conjectures "$pin"
+          git -C fc checkout -q FETCH_HEAD
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan.sh"
+          sh "$RUNNER_TEMP/elan.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd fc
+          "$HOME/.elan/bin/lake" exe cache get
+      - name: Kernel-check cap generator
+        id: cap
+        continue-on-error: true
+        working-directory: fc
+        run: |
+          set -euo pipefail
+          cp ../research/matching/*.lean .
+          failed=0
+          for f in ../research/matching/{CutMatching,Representation}.lean; do
+            test -f "$f" || continue
+            m=$(basename "$f" .lean)
+            if lake env lean "$m.lean" | tee "$RUNNER_TEMP/$m.log"; then
+              python3 ../research/effective/audit.py "$RUNNER_TEMP/$m.log" "$m.lean" || failed=1
+            else
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Detect arithmetic proof
+        id: scope
+        run: |
+          if test -f research/matching/TwoPrimeDiagonal.lean; then echo "math=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Require checked cap identities
+        run: test '${{ steps.cap.outcome }}' = success
+      - name: Extract and check elementary Chebyshev estimates
+        id: analytic
+        if: steps.scope.outputs.math == 'true'
+        continue-on-error: true
+        working-directory: fc
+        run: |
+          set -euo pipefail
+          lib=.lake/build/lib/lean
+          mkdir -p "$lib"
+          curl -fsSL https://raw.githubusercontent.com/AlexKontorovich/PrimeNumberTheoremAnd/55270df807213fc3584523d09e0311d7dc073ff5/PrimeNumberTheoremAnd/IEANTN/Chebyshev.lean -o "$RUNNER_TEMP/cheb"
+          python3 ../research/effective/extract_chebyshev.py "$RUNNER_TEMP/cheb" ElementaryChebyshev.lean
+          cp ../research/DusartAnalytic.lean ../research/effective/PrimeRatio.lean .
+          for m in ElementaryChebyshev DusartAnalytic PrimeRatio; do
+            lake env lean -DmaxErrors=6 -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/$m.log"
+          done
+          python3 ../research/effective/audit.py "$RUNNER_TEMP/PrimeRatio.log" PrimeRatio.lean
+      - uses: actions/cache/restore@v4
+        id: finite
+        if: steps.scope.outputs.math == 'true'
+        with:
+          key: finite-range-2e4538fa-pin-0df444a3-v1
+          path: |
+            fc/.lake/build/lib/lean/DusartFinite.olean
+            fc/.lake/build/lib/lean/DusartPrimeCert.olean
+      - name: Rebuild the previously verified finite certificate
+        if: steps.scope.outputs.math == 'true' && steps.finite.outputs.cache-hit != 'true'
+        working-directory: fc
+        run: |
+          set -euo pipefail
+          src=../research/dusart
+          python3 "$src/make_dusart_prime_modulus.py" "$RUNNER_TEMP/modulus" 88000
+          python3 "$src/make_dusart_certificate.py" "$RUNNER_TEMP/windows" 7713133854
+          cat "$src/DusartPrimeCert.header" "$RUNNER_TEMP/modulus" > DusartPrimeCert.lean
+          { echo 'import DusartPrimeCert'; cat "$src/DusartFinite.header" "$RUNNER_TEMP/windows"; } > DusartFinite.lean
+          mkdir -p .lake/build/lib/lean
+          for mod in DusartPrimeCert DusartFinite; do
+            lake env lean -DmaxRecDepth=65536 -DmaxHeartbeats=4000000 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean"
+          done
+      - uses: actions/cache/save@v4
+        if: steps.scope.outputs.math == 'true' && steps.finite.outputs.cache-hit != 'true'
+        with:
+          key: finite-range-2e4538fa-pin-0df444a3-v1
+          path: |
+            fc/.lake/build/lib/lean/DusartFinite.olean
+            fc/.lake/build/lib/lean/DusartPrimeCert.olean
+      - name: Project-check the H1 submission against its pending parent
+        if: steps.scope.outputs.math == 'true'
+        run: |
+          mkdir -p proofs
+          cp research/effective/oeis-a182749.R1.H1.lean proofs/
+          OMA_FC="$PWD/fc" tools/check.sh proofs/oeis-a182749.R1.H1.lean "$RUNNER_TEMP/h1-verdict.json"
+          cat "$RUNNER_TEMP/h1-verdict.json"
+          jq -e '.verdict == "accepted" and .theorem == "OMA.solution"' "$RUNNER_TEMP/h1-verdict.json"
+      - name: Check finite and infinite families together
+        if: steps.scope.outputs.math == 'true'
+        working-directory: fc
+        run: |
+          set -euo pipefail
+          lib=.lake/build/lib/lean
+          git init -q "$RUNNER_TEMP/primecert"
+          git -C "$RUNNER_TEMP/primecert" fetch -q --depth 1 https://github.com/b-mehta/PrimeCert 916ee9c35a57af128d5089a69172415051e700ca
+          git -C "$RUNNER_TEMP/primecert" checkout -q FETCH_HEAD
+          cp -R "$RUNNER_TEMP/primecert/PrimeCert" "$RUNNER_TEMP/primecert/PrimeCert.lean" .
+          printf '\n[[lean_lib]]\nname = "PrimeCert"\n' >> lakefile.toml
+          lake build PrimeCert
+          mkdir -p "$lib/OMAStatements" "$lib/OMAReductions" OMAStatements OMAReductions
+          cp ../statements/oeis-a182749.lean OMAStatements/S_oeis_a182749.lean
+          cp ../reductions/oeis-a182749.R1.lean OMAReductions/R_oeis_a182749_R1.lean
+          cp ../research/effective/Effective*.lean ../research/effective/TenThousand.lean ../research/full-cap/{Diagonal,WeakTail}.lean .
+          for m in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1 EffectiveFamilies EffectiveAssembly EffectivePrefix TenThousand Diagonal WeakTail TwoPrimeDiagonal; do
+            lake env lean -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/${m##*/}.log"
+          done
+          for m in EffectiveFamilies EffectiveAssembly EffectivePrefix TenThousand Diagonal WeakTail TwoPrimeDiagonal; do
+            python3 ../research/effective/audit.py "$RUNNER_TEMP/$m.log" "$m.lean"
+          done
+          test '${{ steps.cap.outcome }}' = success
+          test '${{ steps.analytic.outcome }}' = success
