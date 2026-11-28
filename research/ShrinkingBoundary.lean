@@ -53,8 +53,11 @@ theorem quadrature_product (q a c d e n x : ℂ) :
     quadrature q a c (quadrature q d e (packet n)) x =
     (multiplier q a c x * multiplier q d e x - Complex.I*c*(d+4*Complex.I*e))*packet n x := by
   have hm : HasDerivAt (multiplier q d e) (d+4*Complex.I*e) x := by
-    simpa only [mul_one] using (((hasDerivAt_id x).add_const q).const_mul d).add
-      ((hasDerivAt_id x).const_mul (4*Complex.I*e))
+    unfold multiplier
+    convert (((hasDerivAt_id x).add_const q).const_mul d).add
+      ((hasDerivAt_id x).const_mul (4*Complex.I*e)) using 1 <;> try rfl
+    all_goals try norm_num
+    all_goals ring
   have hf : quadrature q d e (packet n) = fun y => multiplier q d e y * packet n y :=
     funext (quadrature_packet q d e n)
   have hp : deriv (fun y => multiplier q d e y * packet n y) x = _ :=
@@ -117,8 +120,8 @@ theorem commutator_slope (wp mass : ℝ) (hw : wp ≠ 0) (hm : 0 < mass) :
   have hn := ne_of_gt (Real.sqrt_pos.2 hm)
   have eqn : (-wp / Real.sqrt mass)*(-2*wp / Real.sqrt mass) = 2*(wp^2/mass) := by
     calc
-      _ = (2*wp^2) / (Real.sqrt mass)^2 := by field_simp <;> ring
-      _ = _ := by rw [hr] <;> ring
+      _ = (2*wp^2) / (Real.sqrt mass)^2 := by field_simp
+      _ = _ := by rw [hr]; ring
   rw [eqn]
   linarith
 
@@ -129,13 +132,45 @@ theorem rim_variance (r j : ℝ) (hr : 0 < r) (hj : j ≠ 0) :
     ((4*j) / Real.sqrt (2*r^2*j^2))^2 / 8 = 1/r^2 := by
   rw [div_pow, Real.sq_sqrt (by positivity)]
   field_simp
-  <;> ring
+  ring
 
 theorem initial_expectation_shift (r l : ℝ) (hr : r ≠ 0) :
     1-2*r*l-2*r^2*(l^2+1/r^2) = embedding r l-2 := by
   unfold embedding
   field_simp
-  <;> ring
+  ring
+
+/-- A second Dirichlet mode at the initial cut enters through its position.
+The divided outgoing wavefunction cannot be independent of the spectator
+coordinate: the second centered difference is strictly negative. -/
+theorem spectator_leakage (r l a : ℝ) (hr : r ≠ 0) (ha : a ≠ 0) :
+    embedding r (l+a) + embedding r (l-a) - 2*embedding r l < 0 := by
+  have h : embedding r (l+a) + embedding r (l-a) - 2*embedding r l =
+      -4*r^2*a^2 := by unfold embedding; ring
+  rw [h]
+  nlinarith [mul_pos (sq_pos_of_ne_zero hr) (sq_pos_of_ne_zero ha)]
+
+/-- Each independent, vacuum-frequency Dirichlet mode contributes ω/(4R²)
+to the variance of the unsmeared initial characteristic derivative. -/
+theorem mode_variance (r j ω : ℝ) (hr : 0 < r) (hj : j ≠ 0) (hω : 0 < ω) :
+    ((ω*j)/Real.sqrt (2*r^2*j^2))^2 / (2*ω) = ω/(4*r^2) := by
+  rw [div_pow, Real.sq_sqrt (by positivity)]
+  field_simp
+  ring
+
+theorem cutoff_shift (r l : ℝ) (hr : r ≠ 0) (n : ℕ) (ω : ℕ → ℝ) :
+    1-2*r*l-2*r^2*(l^2+(∑ j ∈ Finset.range n, ω j)/(4*r^2)) =
+    embedding r l-(∑ j ∈ Finset.range n, ω j)/2 := by
+  unfold embedding
+  field_simp
+  ring
+
+theorem cutoff_growth (n : ℕ) (ω : ℕ → ℝ) (hω : ∀ j, 4 ≤ ω j) :
+    2*(n : ℝ) ≤ (∑ j ∈ Finset.range n, ω j)/2 := by
+  have h := Finset.sum_le_sum (s := Finset.range n)
+    (f := fun _ => (4 : ℝ)) (g := ω) (fun i _ => hω i)
+  simp at h
+  linarith
 
 end
 end ShrinkingBoundary
