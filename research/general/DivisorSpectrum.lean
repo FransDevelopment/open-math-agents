@@ -39,6 +39,26 @@ theorem supported_dvd_power {n k W : ℕ} (hn : 0 < n) (hW : 0 < W)
       exact hq (show q ∈ W.factorization.support from Finsupp.mem_support_iff.mpr hz)
     simp [hz]
 
+/-- Remove the entire prime power at q, preserving divisibility by n. -/
+theorem strip_prime {n W q : ℕ} (hW : 0 < W) (hnW : n ∣ W)
+    (hmem : q ∈ W.primeFactors) (hfresh : ¬ q ∣ n) :
+    ∃ B e : ℕ, 0 < B ∧ 0 < e ∧ n ∣ B ∧ B < W ∧ B.divisors.card * (e + 1) = W.divisors.card := by
+  have hp := Nat.prime_of_mem_primeFactors hmem
+  let B := ordCompl[q] W
+  let e := W.factorization q
+  have hB : 0 < B := Nat.ordCompl_pos q hW.ne'
+  have he : 0 < e := hp.factorization_pos_of_dvd hW.ne' (Nat.dvd_of_mem_primeFactors hmem)
+  have hcop : B.Coprime q := (Nat.coprime_ordCompl hp hW.ne').symm
+  have hprod : B * q ^ e = W := by
+    rw [mul_comm]
+    exact Nat.ordProj_mul_ordCompl_eq_self W q
+  have hpow : 1 < q ^ e := by
+    have h : q ^ 1 ≤ q ^ e := Nat.pow_le_pow_right hp.pos he
+    simpa using hp.one_lt.trans_le (by simpa using h : q ≤ q ^ e)
+  refine ⟨B, e, hB, he, Nat.dvd_ordCompl_of_dvd_not_dvd hnW hfresh, ?_, ?_⟩
+  · simpa only [mul_one, hprod] using Nat.mul_lt_mul_of_pos_left hpow hB
+  · rw [← hprod, (hcop.pow_right e).card_divisors_mul, card_prime_pow hp]
+
 /-- A single witness outside the divisors of a fixed integer yields a free prime slot. -/
 theorem alloc_of_witness_not_dvd {n k W : ℕ} (hn : 0 < n) (hW : 0 < W)
     (hnW : n ∣ W) (hk : W.divisors.card = k) (hout : ¬ W ∣ n ^ (k - 1)) :
@@ -47,19 +67,8 @@ theorem alloc_of_witness_not_dvd {n k W : ℕ} (hn : 0 < n) (hW : 0 < W)
     by_contra! h
     exact hout (supported_dvd_power hn hW hk h)
   obtain ⟨q, hmem, hfresh⟩ := hfresh
-  have hp := Nat.prime_of_mem_primeFactors hmem
-  let B := ordCompl[q] W
-  let e := W.factorization q
-  have he : 0 < e := hp.factorization_pos_of_dvd hW.ne' (Nat.dvd_of_mem_primeFactors hmem)
-  have hcop : B.Coprime q := (Nat.coprime_ordCompl hp hW.ne').symm
-  have hprod : B * q ^ e = W := by
-    rw [mul_comm]
-    exact Nat.ordProj_mul_ordCompl_eq_self W q
-  refine ⟨B, e, Nat.ordCompl_pos q hW.ne', he, Nat.dvd_ordCompl_of_dvd_not_dvd hnW hfresh, ?_⟩
-  calc
-    B.divisors.card * (e + 1) = (B * q ^ e).divisors.card := by
-      rw [(hcop.pow_right e).card_divisors_mul, card_prime_pow hp]
-    _ = k := by rw [hprod, hk]
+  obtain ⟨B, e, hB, he, hnB, _, hcard⟩ := strip_prime hW hnW hmem hfresh
+  exact ⟨B, e, hB, he, hnB, hcard.trans hk⟩
 
 theorem alloc_of_unbounded {n k : ℕ} (hn : 0 < n) (h : Unbounded n k) : Alloc n k := by
   obtain ⟨W, hlarge, hnW, hk⟩ := h (n ^ (k - 1))
@@ -73,13 +82,8 @@ theorem unbounded_of_eventual_digits {b n k : ℕ} (hb : 2 ≤ b)
   intro M
   let d := max D (M + 2)
   obtain ⟨W, hnW, hk, hl, _⟩ := hD d (le_max_left _ _)
-  have grow (j : ℕ) : j + 1 ≤ b ^ j := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ]
-      have := Nat.mul_le_mul ih hb
-      omega
+  have grow (j : ℕ) : j + 1 ≤ b ^ j :=
+    (Nat.lt_two_pow_self (n := j)).trans_le (Nat.pow_le_pow_left hb j)
   have hd : M + 2 ≤ d := le_max_right _ _
   have := grow (d - 1)
   exact ⟨W, by omega, hnW, hk⟩
@@ -111,3 +115,9 @@ theorem unbounded_iff_eventual_digits_of_placement (b n k : ℕ) (hb : 2 ≤ b) 
     (alloc_iff_eventual_digits_of_placement b n k hb hn place)
 
 end DivisorSpectrum
+
+#print axioms DivisorSpectrum.supported_dvd_power
+#print axioms DivisorSpectrum.alloc_of_witness_not_dvd
+#print axioms DivisorSpectrum.alloc_iff_eventual_digits_of_placement
+#print axioms DivisorSpectrum.alloc_iff_unbounded_of_placement
+#print axioms DivisorSpectrum.unbounded_iff_eventual_digits_of_placement

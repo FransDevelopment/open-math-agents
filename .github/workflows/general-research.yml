@@ -65,7 +65,7 @@ jobs:
           lib=.lake/build/lib/lean
           cp ../research/theta/ThetaEventual.lean ../research/DusartAnalytic.lean ../research/effective/{PositiveCut,SmearedCut}.lean ../research/general/*.lean .
           failed=0
-          for m in DusartAnalytic ThetaEventual PositiveCut SmearedCut WeylCap PrimePlacement DivisorSpectrum GeneralAssembly; do
+          for m in DusartAnalytic ThetaEventual PositiveCut SmearedCut WeylCap PrimePlacement DivisorSpectrum FiniteSpectrum GeneralAssembly; do
             if lake env lean -DmaxErrors=6 -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/$m.log"; then
               python3 ../research/effective/audit.py "$RUNNER_TEMP/$m.log" "$m.lean" || failed=1
             else

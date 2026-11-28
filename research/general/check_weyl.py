@@ -64,3 +64,14 @@ extra = terminal[:,2]
 net = terminal[:,0]+extra
 assert np.max(abs(net-terminal[:,1])) < 1e-15
 print(f"matched-drive tail energy {np.vdot(net[256:],net[256:]).real:.4g}")
+
+# Apply the mode-subspace projector directly to a four-mode coherent product.
+# Keep all occupations of the first two modes, retain only the vacuum on 3,4.
+alphas = 4*terminal[:4,0]
+factors = [np.exp(-abs(h)**2/2)*h**n/np.sqrt(factorial(n)) for h in alphas]
+coherent_product = np.einsum('i,j,k,l->ijkl', *factors)
+coherent_product[:,:,0,0] = 0
+observed = np.vdot(coherent_product,coherent_product).real
+predicted = -np.expm1(-np.vdot(alphas[2:],alphas[2:]).real)
+print(f"projected omitted probability {observed:.10f}, formula {predicted:.10f}")
+assert abs(observed-predicted) < 1e-12

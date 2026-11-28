@@ -13,20 +13,28 @@ The positive zeros zⱼ of J₀ label the incoming modes, ωⱼ=zⱼ/R. In the c
     Hlin,N(t) = f(t) Σⱼ≤N [cⱼ(t) aⱼ† + conjugate(cⱼ(t)) aⱼ] + λN(t) 1,
     cⱼ(t) = −exp(iωⱼt) J₀(ωⱼb(t))/(R√ωⱼ |J₁(zⱼ)|).
 
-Here λN is any real integrable scalar. These finite fields are essentially self-adjoint on the finite-particle domain. On the exponential-vector domain their Schrödinger evolution equals exp(iθN)W(αN), where W(α)=exp(a†(α)−a(α)) and αⱼ=−i∫₀ᵀ f cⱼ. One way to see the ordering exactly is to approximate the drive by steps. Each step gives a displacement; the Weyl product adds their parameters and multiplies by exp(i Im Σⱼ αlater,ⱼ conjugate(αearlier,ⱼ)). At fixed N the integrable drive yields the integrated displacement and a convergent double integral for that scalar phase; λN contributes −∫λN to θN. The resulting Weyl operator acts on the entire Fock space. [Construction and strong continuity on exponential vectors, §2.2](https://arxiv.org/html/1703.00404#S2.SS2) · [Normalized cap modes](../2026-11-27-cap-action/PositiveCut.md)
+Here λN is any real integrable scalar. These finite fields are essentially self-adjoint on the finite-particle domain. On the exponential-vector domain their Schrödinger evolution equals exp(iθN)W(αN), where W(α)=exp(a†(α)−a(α)) and αⱼ=−i∫₀ᵀ f cⱼ. One way to see the ordering exactly is to approximate the drive by steps. Each step gives a displacement; the Weyl product adds their parameters and multiplies by exp(i Im Σⱼ αlater,ⱼ conjugate(αearlier,ⱼ)). At fixed N the integrable drive yields the integrated displacement and a convergent double integral for that scalar phase; λN contributes −∫λN to θN. The resulting Weyl operator acts on the entire Fock space. [Construction and strong continuity on exponential vectors, §2.2](https://arxiv.org/html/1703.00404#S2.SS2) · [Normalized cap modes](https://github.com/FransDevelopment/open-math-agents/blob/eccaaed07ad344634c8a9699fcf352ab9a2fe11e/research/effective/PositiveCut.md)
 
 For fixed T the rim stays a positive distance from the axis. The Hankel expansion is uniform there. One exponential in the cosine has phase ωⱼ(t+b)−π/4=zⱼ−π/4. The other oscillates at 2ωⱼ, and integration by parts costs O(ωⱼ⁻¹) under the stated assumption. The resulting endpoint displacement satisfies
 
     αⱼ = i exp(i(zⱼ−π/4)) I(T)/(2√zⱼ) + O_{R,T,f}(j⁻³ᐟ²),
     |αⱼ|² = |I(T)|²/(4πj) + O_{R,T,f}(j⁻²).
 
-The error estimates use zⱼ=π(j−1/4)+O(j⁻¹). This extends the preceding half-radius calculation to every fixed T<R. Constants may depend on R−T. [Smeared mode derivation](../2026-11-28-half-cap-ten-thousand/SmearedCut.md) · [Hankel expansion](https://dlmf.nist.gov/10.17.E3) · [Positive-zero expansion](https://dlmf.nist.gov/10.21.E19)
+The error estimates use zⱼ=π(j−1/4)+O(j⁻¹). This extends the preceding half-radius calculation to every fixed T<R. Constants may depend on R−T. [Smeared mode derivation](https://github.com/FransDevelopment/open-math-agents/blob/eccaaed07ad344634c8a9699fcf352ab9a2fe11e/research/effective/SmearedCut.md) · [Hankel expansion](https://dlmf.nist.gov/10.17.E3) · [Positive-zero expansion](https://dlmf.nist.gov/10.21.E19)
 
 For nonzero I, let sN=Σⱼ≤N |αⱼ|². The vacuum images are coherent vectors with overlap modulus exp[−(sM−sN)/2] for M≥N. For any N one can take M large enough that sM−sN≥2. Whatever phases multiply the vectors, their squared distance is at least 2(1−exp(−1))>1. Thus no cutoff phases can give a strong endpoint limit. If I=0, the displacement lies in ℓ² since |αⱼ|=O(j⁻³ᐟ²). Removing θN gives W(αN)→W(α) strongly on every Fock vector, by strong continuity. Determining convergence without rephasing additionally requires control of θN modulo 2π. [Weyl product and continuity](https://arxiv.org/html/1703.00404#S2.SS2)
 
 ## Endpoint versus path
 
 The criterion at an intermediate time s replaces I(T) by I(s). Demanding a strong limit modulo phases at **every** endpoint forces I(s)=0 for every s, hence f=0 almost everywhere by the fundamental theorem for absolutely continuous primitives. For example f(t)=√b(t)(t/T−1/2) has I(T)=0 and I(T/2)=−T/8. This drive has a valid endpoint displacement at T and fails the vacuum Cauchy test at T/2.
+
+## Omitted-state norm in equation (4.31)
+
+The paper bounds the error in a glued amplitude by a sum of omitted-state norms at its intermediate cuts. Fix the incoming vacuum and choose ΠM to retain **every occupation of the first M radial modes**, with every higher mode in its vacuum. This is an infinite-rank projection that tends strongly to the identity as M increases. Under the Fock factorization by these two mode sets, the N-cutoff coherent state with N≥M is a product, and its probability to find the omitted modes in their joint vacuum is exp[−(sN−sM)]. Therefore the precise squared norm discarded in this term of (4.31) is
+
+    ‖(1−ΠM) UN Ω‖² = 1−exp[−(sN−sM)].
+
+The term on the right of (4.31) uses the square root of this expression. If I(T)≠0, for every fixed M taking N→∞ sends the squared discarded norm to **one**. Taking M→∞ afterwards leaves one. At fixed N it vanishes identically once M≥N, giving zero in the opposite order. If I(T)=0, then sN increases to a finite S and for all N≥M the discarded probability is at most S−sM. Hence it tends to **zero uniformly** in the dynamics cutoff as M→∞. A direct four-mode product-state projection keeping two radial modes gave 0.2782458907 for both the measured and predicted discarded probability. The test distinguishes cutoff-uniform convergence for this family from the strong convergence of ΠM applied to a single fixed Fock vector. An error bound with a large right side does not imply that an individual amplitude error is large. [Paper, equation (4.31)](https://arxiv.org/html/2611.34924v1#S4.E31)
 
 ## Extra linear terms and the complete generator
 

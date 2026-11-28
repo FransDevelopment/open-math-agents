@@ -1,5 +1,5 @@
 import PrimeNumberTheoremAnd.MediumPNT
-import DivisorSpectrum
+import FiniteSpectrum
 import PrimePlacement
 
 namespace DivisorSpectrum
@@ -17,6 +17,12 @@ theorem unbounded_iff_radix_spectrum (b n k : ℕ) (hb : 2 ≤ b) (hn : 0 < n) :
   unbounded_iff_eventual_digits_of_placement b n k hb hn
     (PrimePlacement.of_theta (DusartEventual.theta_eventually MediumPNT) b · · hb)
 
+/-- A finite predicate decides digit-length coverage without knowing the analytic cutoff. -/
+theorem finite_radix_criterion (b n k : ℕ) (hb : 2 ≤ b) (hn : 0 < n) :
+    (allocationBases n k).Nonempty ↔ ∀ᶠ d : ℕ in Filter.atTop, AtDigits b n k d :=
+  (alloc_iff_bases_nonempty hn).symm.trans (radix_spectrum b n k hb hn)
+
 end DivisorSpectrum
 #print axioms DivisorSpectrum.radix_spectrum
 #print axioms DivisorSpectrum.unbounded_iff_radix_spectrum
+#print axioms DivisorSpectrum.finite_radix_criterion

@@ -13,13 +13,8 @@ theorem of_theta (theta : ∀ᶠ z : ℝ in atTop,
       b^(d-1) ≤ B*q^e ∧ B*q^e < b^d := by
   obtain ⟨Z,hZ⟩ := eventually_atTop.mp theta
   obtain ⟨T,hT⟩ := exists_nat_ge (max (max Z (B:ℝ)) (Real.exp e))
-  have hpow (j : ℕ) : j+1 ≤ b^j := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ]
-      have h := Nat.mul_le_mul ih hb
-      omega
+  have hpow (j : ℕ) : j+1 ≤ b^j :=
+    (Nat.lt_two_pow_self (n := j)).trans_le (Nat.pow_le_pow_left hb j)
   filter_upwards [eventually_ge_atTop (B*(T+1)^e+1)] with d hd
   let L : ℝ := (b:ℝ)^(d-1)
   let x : ℝ := (L/(B:ℝ)) ^ (1/(e:ℝ))
