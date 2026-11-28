@@ -56,7 +56,15 @@ private theorem length_excludes_single {p : ℕ} (hp : 11 ≤ p) :
          ((by decide : 10^26 ≤ 11^25).trans (Nat.pow_le_pow_left hp _)) (Nat.pow_le_pow_left h10 _)
        _ = _ := by rw [h1,pow_add]
 
-private theorem form {p W : ℕ} (hp : p.Prime) (h11 : 11 ≤ p) (hw : Candidate (p^2) W) :
+private theorem reflect_le {a b k : ℕ} (hk : 0<k) (h : a^k ≤ b^k) : a ≤ b := by
+  by_contra! hlt
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+  have hpos : 0<a^j := pow_pos (by omega) _
+  rw [pow_succ,pow_succ] at h
+  exact h.not_gt ((Nat.mul_le_mul_right b (Nat.pow_le_pow_left hlt.le j)).trans_lt
+    (Nat.mul_lt_mul_of_pos_left hlt hpos))
+
+private theorem form {p W : ℕ} (hp : p.Prime) (h3 : 3 ≤ p) (hw : Candidate (p^2) W) :
     ∃ q : ℕ, q.Prime ∧ p ≠ q ∧ W=(p*q)^(p-1) := by
   obtain ⟨hd,hl,hu,hc⟩ := hw
   have hW : 0<W := lt_of_lt_of_le (by positivity : 0 < 10^(p^2-1)) hl
@@ -73,17 +81,15 @@ private theorem form {p W : ℕ} (hp : p.Prime) (h11 : 11 ≤ p) (hw : Candidate
     have hne : p ≠ q := fun e => hp.coprime_iff_not_dvd.mp hcop (e.symm ▸ hqb)
     exact ⟨q,hq,hne,by rw [← hprod,hqpow,mul_pow,show a=p-1 by omega]⟩
   · have ha' : a=p^2-1 := by omega
-    have hle : p^a ≤ W := Nat.le_of_dvd hW ⟨B,hprod.symm⟩
-    rw [ha'] at hle
-    exact False.elim (hu.not_ge ((length_excludes_single h11).trans hle))
-
-private theorem reflect_le {a b k : ℕ} (hk : 0<k) (h : a^k ≤ b^k) : a ≤ b := by
-  by_contra! hlt
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
-  have hpos : 0<a^j := pow_pos (by omega) _
-  rw [pow_succ,pow_succ] at h
-  exact h.not_gt ((Nat.mul_le_mul_right b (Nat.pow_le_pow_left hlt.le j)).trans_lt
-    (Nat.mul_lt_mul_of_pos_left hlt hpos))
+    have hp2pos : 0 < p^2 := pow_pos hp.pos _
+    have hcard : B.divisors.card = 1 := Nat.eq_of_mul_eq_mul_left hp2pos (by simpa only [he,mul_one] using h)
+    have hB1 := one_of_card hB hcard
+    have hsingle : W = p^(p^2-1) := by simpa only [hB1,mul_one,ha'] using hprod.symm
+    have hk : 0 < p^2-1 := by nlinarith [Nat.mul_le_mul h3 h3, Nat.sub_add_cancel (show 1≤p^2 from hp2pos)]
+    rw [hsingle] at hl hu
+    have h10 : 10 ≤ p := reflect_le hk hl
+    have hnot : p ≠ 10 := by rintro rfl; norm_num at hp
+    exact False.elim (hu.not_ge (length_excludes_single (p:=p) (by omega)))
 
 private theorem lower_power (p : ℕ) (hp : 1≤p) :
     (10^(p+1))^(p-1) = (10:ℕ)^(p^2-1) := by
@@ -98,13 +104,13 @@ and the upper endpoint is strict. -/
 def Window (p q : ℕ) : Prop :=
   q.Prime ∧ p ≠ q ∧ 10^(p+1) ≤ p*q ∧ (p*q)^(p-1) < 10^(p^2)
 
-theorem candidate_iff_unique {p W : ℕ} (hp : p.Prime) (h11 : 11 ≤ p) :
+theorem candidate_iff_unique {p W : ℕ} (hp : p.Prime) (h3 : 3 ≤ p) :
     Candidate (p^2) W ↔ ∃! q : ℕ, Window p q ∧ W=(p*q)^(p-1) := by
   have hk : 0 < p-1 := by omega
   have hlow := lower_power p (by omega)
   constructor
   · intro hw
-    obtain ⟨q,hq,hne,hW⟩ := form hp h11 hw
+    obtain ⟨q,hq,hne,hW⟩ := form hp h3 hw
     have h : (10^(p+1))^(p-1) ≤ (p*q)^(p-1) := by rw [hlow,← hW]; exact hw.2.1
     refine ⟨q,⟨⟨hq,hne,reflect_le hk h,hW ▸ hw.2.2.1⟩,hW⟩,?_⟩
     rintro r ⟨_,hr⟩
@@ -119,20 +125,65 @@ theorem candidate_iff_unique {p W : ℕ} (hp : p.Prime) (h11 : 11 ≤ p) :
     · rw [mul_pow,(Nat.coprime_pow_primes (p-1) (p-1) hp hq hne).card_divisors_mul,
         card_power _ _ hp,card_power _ _ hq,show p-1+1=p by omega,pow_two]
 
-theorem existence_iff {p : ℕ} (hp : p.Prime) (h11 : 11 ≤ p) :
+theorem candidate_of_window {p q : ℕ} (hp : p.Prime) (h3 : 3 ≤ p) (hq : Window p q) :
+    Candidate (p^2) ((p*q)^(p-1)) := by
+  apply (candidate_iff_unique hp h3).mpr
+  refine ⟨q,⟨hq,rfl⟩,?_⟩
+  rintro r ⟨_,hr⟩
+  have h := hr.symm
+  exact Nat.eq_of_mul_eq_mul_left hp.pos (le_antisymm (reflect_le (by omega) h.le) (reflect_le (by omega) h.ge))
+
+theorem existence_iff {p : ℕ} (hp : p.Prime) (h3 : 3 ≤ p) :
     (∃ W, Candidate (p^2) W) ↔ ∃ q, Window p q := by
   constructor
   · rintro ⟨W,hW⟩
-    obtain ⟨q,⟨hq,_⟩,_⟩ := (candidate_iff_unique hp h11).mp hW
+    obtain ⟨q,⟨hq,_⟩,_⟩ := (candidate_iff_unique hp h3).mp hW
     exact ⟨q,hq⟩
   · rintro ⟨q,hq⟩
-    apply Exists.intro ((p*q)^(p-1))
-    apply (candidate_iff_unique hp h11).mpr
-    refine ⟨q,⟨hq,rfl⟩,?_⟩
-    rintro r ⟨_,hr⟩
-    have h := hr.symm
-    exact Nat.eq_of_mul_eq_mul_left hp.pos (le_antisymm (reflect_le (by omega) h.le) (reflect_le (by omega) h.ge))
+    exact ⟨_,candidate_of_window hp h3 hq⟩
+
+/-- The first fresh prime above the lower endpoint determines both existence
+and the least witness at the exact diagonal. -/
+structure First (p q : ℕ) : Prop where
+  prime : q.Prime
+  fresh : p ≠ q
+  lower : 10^(p+1) ≤ p*q
+  minimal : ∀ r : ℕ, r.Prime → p ≠ r → 10^(p+1) ≤ p*r → q ≤ r
+
+theorem first_exists {p : ℕ} (hp : 0 < p) : ∃ q, First p q := by
+  classical
+  let P (q : ℕ) : Prop := q.Prime ∧ p ≠ q ∧ 10^(p+1) ≤ p*q
+  have hex : ∃ q, P q := by
+    obtain ⟨q,hbig,hq⟩ := Nat.exists_infinite_primes (10^(p+1)+p+1)
+    have hle : q ≤ p*q := by simpa using Nat.mul_le_mul_right q hp
+    exact ⟨q,hq,by omega,by omega⟩
+  obtain ⟨hq,hne,hl⟩ := (show P (Nat.find hex) from Nat.find_spec hex)
+  exact ⟨Nat.find hex,⟨hq,hne,hl,fun r hr hpr hlr =>
+    Nat.find_min' hex (show P r from ⟨hr,hpr,hlr⟩)⟩⟩
+
+theorem least_candidate {p q W : ℕ} (hp : p.Prime) (h3 : 3≤p) (first : First p q)
+    (hw : Candidate (p^2) W) : (p*q)^(p-1) ≤ W := by
+  obtain ⟨r,⟨⟨hr,hne,hl,_⟩,rfl⟩,_⟩ := (candidate_iff_unique hp h3).mp hw
+  exact Nat.pow_le_pow_left (Nat.mul_le_mul_left p (first.minimal r hr hne hl)) _
+
+theorem first_prime_test {p q : ℕ} (hp : p.Prime) (h3 : 3 ≤ p) (first : First p q) :
+    (∃ W, Candidate (p^2) W) ↔ (p*q)^(p-1) < 10^(p^2) := by
+  constructor
+  · rintro ⟨W,hw⟩
+    exact (least_candidate hp h3 first hw).trans_lt hw.2.2.1
+  · intro h
+    exact (existence_iff hp h3).mpr ⟨q,first.prime,first.fresh,first.lower,h⟩
+
+theorem minimum_if_exists {p q : ℕ} (hp : p.Prime) (h3 : 3 ≤ p) (first : First p q)
+    (h : ∃ W, Candidate (p^2) W) :
+    Candidate (p^2) ((p*q)^(p-1)) ∧ ∀ W, Candidate (p^2) W → (p*q)^(p-1) ≤ W :=
+  ⟨candidate_of_window hp h3 ⟨first.prime,first.fresh,first.lower,(first_prime_test hp h3 first).mp h⟩,
+    fun _ hw => least_candidate hp h3 first hw⟩
 
 end SquareWindow
 #print axioms SquareWindow.candidate_iff_unique
 #print axioms SquareWindow.existence_iff
+#print axioms SquareWindow.first_exists
+#print axioms SquareWindow.least_candidate
+#print axioms SquareWindow.first_prime_test
+#print axioms SquareWindow.minimum_if_exists
