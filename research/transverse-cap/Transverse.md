@@ -1,0 +1,45 @@
+# The second gravitational polarization on the original radiating cap
+
+The polarized solution is an exact invariant family of the classical vacuum Einstein equations. Its transverse linearization is another gravitational degree of freedom. At the original half-radius cut the exact transverse response differs from an independent free oscillator field. The coupled linearized flow nevertheless has a continuum Fock propagator in the same radial wave clock with a specified normal-ordering convention. These statements test the spectator assumption and convergence separately.
+
+## A regular perturbation at fixed wall metric
+
+Use the same R=z/4 for the first positive zero z of J₀, T=R/2 and ψ(t,r)=J₀(4r)cos(4t). In the standard two-polarization metric replace exp(2ψ)dz² by exp(2ψ)(dz+a dφ)². Keep the longitudinal Killing generator and the azimuth marked. On the polarized background a=0. The transverse metric perturbation δa, with δψ=δγ=0 to first order, obeys
+
+    δa_tt−δa_rr+δa_r/r = 4(ψ_r δa_r−ψ_t δa_t).
+
+Define w=exp(2ψ)δa/r=δg_zφ/r. After removing the total derivative in the wave action its canonical momentum uses w_t, up to the overall field normalization. With radial measure r dr, the metric equation becomes
+
+    w_tt + L₁ w = V w,
+    L₁ = −∂r²−r⁻¹∂r+r⁻²,     V=4(ψ_t²−ψ_r²)+4ψ_r/r.
+
+The potential has a smooth axis limit. Regularity requires w=O(r) there. Complete the original reflecting wall for this additional polarization by holding its induced cross metric fixed, w(t,R)=0. The original polarized data by themselves did not select a quantum state for this extra polarization. We use this physical wall in the comparison. The radial Dirichlet realization of L₁ is positive. [Two-polarization vacuum equations and twist, (1)–(8)](https://arxiv.org/html/1704.03251v4#S2.E7)
+
+Writing the twist perturbation as δΩ=exp(2ψ)u gives the bulk equation □u=4(ψ_t²−ψ_r²)u, with □=∂t²−∂r²−r⁻¹∂r. An exact Jacobi field is u=sinh(2ψ). In this convention δΩ=(exp(4ψ)−1)/2 yields δa_r=2rψ_t, δa_t=2rψ_r. With regular axis and the original wave,
+
+    δa=−2r J₁(4r)sin(4t),    w=−2 exp(2ψ) J₁(4r)sin(4t).
+
+The explicit unmodified mode changes the wall metric and cannot be used as a global fixed-wall perturbation. To obtain a legitimate one, start the metric evolution with w=0 and multiply its initial velocity −8 exp(2J₀(4r))J₁(4r) by a smooth radial function equal to one through 5R/8 and zero past 7R/8. Impose the wall condition above for all times. Both initial fields vanish near the wall. For r<R/8 at T=R/2 the backward light cone fits inside 5R/8, so finite propagation gives precisely the displayed local solution for the true evolution. The same support argument allows a free-space Poisson calculation of the comparator. The construction is independent of which admissible cutoff is used in the collar. The varying cross metric is relative to the fixed Killing frame. Equivalently its derivative gives the twist of the marked translational Killing vector, which vanishes on the background. A constant shift in the twist potential cannot alter the effect.
+
+## Exact comparison on the final disk
+
+Hold the same canonical field, velocity and metric observable fixed in the two evolutions. Set x₀=4T=z/2. The true smooth slope of w at the axis is −4 exp(2cos x₀)sin x₀ = −7.66806513583…. For the independent free order-one evolution set V=0. Lift the initial velocity to its first angular harmonic on the plane. Near the backward light cone it is precisely the x-derivative of E(r)=exp(2J₀(4r)). The two-dimensional free velocity kernel at time T has weight (2π)⁻¹(T²−r²)⁻¹ᐟ² on r<T. Commuting spatial derivatives and angularly averaging ∂ₓ²E gives ΔE/2. With x=x₀√(1−s²) the resulting comparison is
+
+    w_free,r(T,0) = 8T ∫₀¹ exp(2J₀(x)) [−2J₀(x)+4J₁(x)²] ds
+                  = −10.77749732126….
+
+Here the planar first harmonic is a computation for the same radial differential operator; the perturbation of the gravitational metric remains cylindrically symmetric. The numerical replay differentiates the original two-dimensional Poisson integral independently and checks the full metric PDE at three off-axis points. Strict separation of the slopes gives an open annulus strictly inside the cap on which the two smooth profiles differ with one sign. Smearing w against a nonnegative smooth test there gives a regular observable. In canonical quantization of the linearized equation the Weyl commutator of this final smearing with the prescribed initial velocity displacement reads the corresponding classical symplectic pairing. Its phase differs for sufficiently small nonzero source strengths. This test compares the dynamics independently of the chosen regular initial state; it does not require treating a point derivative as a bounded quantum operator.
+
+## The continuum propagator for the coupled transverse channel
+
+Take Ω₁=√L₁, whose eigenvalues are j₁,n/R on the regular order-one cavity. The product for J₁ gives Σj₁,n⁻²=1/8 by its quadratic coefficient. With M_V multiplication by V, put K(t)=Ω₁⁻¹ᐟ² M_V(t) Ω₁⁻¹ᐟ². Since Ω₁⁻¹ᐟ² is Schatten class 4, the product inequality gives
+
+    ‖K(t)‖HS ≤ (R/√8) ‖V(t)‖∞.
+
+Equivalently apply 2/(ωᵢωⱼ)≤ωᵢ⁻²+ωⱼ⁻² to the squared matrix entries and bound the row and column sums for the multiplication operator. The bounded smooth V gives Hilbert–Schmidt continuity in time. In free interaction coordinates the antilinear generator is a unitary rotation of iK(t) times conjugation divided by two. The doubled first-order evolution is a bounded perturbation of the identity in that picture; its Duhamel integral is Hilbert–Schmidt on every finite interval. The resulting real symplectic map has a Fock implementer by Shale's theorem. [Bessel product](https://dlmf.nist.gov/10.21#E15) · [Shale's implementability theorem](https://doi.org/10.1090/S0002-9947-1962-0137504-6)
+
+There is also a way to fix the projective phase *within this model*. Normal order −½∫rV:w²: in the initial free order-one Fock representation, use the same zero of free vacuum energy at every cutoff, and evolve in the free interaction picture. At mode cutoff N the number-preserving coefficient and the pair-creation and annihilation coefficients are fixed multiples or unitary rotations of P_N K P_N. They tend uniformly in Hilbert–Schmidt norm on this compact time interval to the continuum coefficients. Indeed the image of t↦K(t) is compact in that norm and the spectral projections are strong contractions tending to identity. Free rotations are strongly continuous and continuous on Hilbert–Schmidt operators by finite-rank approximation. At any cutoff, on states with at most m particles the interaction has norm at most C(m+2), with C independent of N,t; the number term uses the one-particle operator norm and the pair terms the Hilbert–Schmidt bound. Each factor raises the maximum occupation by at most two. The k-th Dyson term on such a vector is bounded by (CΔt)^k∏_{j=1}^k(m+2j)/k!. This series converges for 2CΔt<1. On such a time slice the finite-mode propagators converge on finite-particle vectors by the coefficient convergence and this summable majorant. They are unitaries on the common Fock space with identity on spectators in the interaction picture. Applying the same proof in reverse time yields the inverse limit. Density and composition on finitely many short slices therefore give strong unitary convergence for each fixed interval, with the specified common phase. Adding back free evolution preserves it. For a fixed finite subdivision, any strongly exhaustive sequence of intermediate finite-rank projections then gives the vanishing omitted norms required by (4.31).
+
+In this same reference vacuum there is genuine transverse pair creation at first order in elapsed time. If f₁ is the real normalized lowest order-one eigenfunction, K₁₁=ω₁⁻¹∫r f₁² V(0,r)dr<0 because ψ_t(0,r)=0 and ψ_r(0,r)=−4J₁(4r)<0 for 0<r≤R. The matrix element of the interaction Hamiltonian between vacuum and two quanta in this mode is −√2 K₁₁/4 = 2.2986622708… in canonical unit normalization, with ℏ=1. Its nonzero sign is exact. The initial flat transverse vacuum thus leaves its ray for sufficiently short positive wave times. The half-time response above tests finite-time dynamics; it does not infer a vacuum probability at T from an initial derivative.
+
+The polarized wave cancellation survives within its original sector. With the second polarization allowed to fluctuate, the transverse response couples to the original wave and still admits a continuum propagator at quadratic order in this radial sector. Source (4.4) also contains independently identified boundary data, an action phase, and the complete physical representation. The calculation does not yet transport the full exterior state, treat general nonlinear gravitational fluctuations, or determine the physical vacuum amplitude at fixed exterior. Abstract inequality (4.31) applies to identified cut unitaries. [Gravitational action label](https://arxiv.org/html/2611.34924v1#S4.E4) · [Gluing estimate](https://arxiv.org/html/2611.34924v1#S4.E31)

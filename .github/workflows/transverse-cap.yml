@@ -31,6 +31,9 @@ jobs:
         working-directory: fc
         run: |
           set -euo pipefail
-          cp ../research/transverse-cap/Transverse.lean .
-          lake env lean Transverse.lean | tee "$RUNNER_TEMP/transverse-cap.log"
-          python3 ../research/effective/audit.py "$RUNNER_TEMP/transverse-cap.log" Transverse.lean
+          for module in Transverse Bounds; do
+            cp "../research/transverse-cap/$module.lean" .
+            lake env lean "$module.lean" | tee "$RUNNER_TEMP/$module.log"
+            python3 ../research/effective/audit.py "$RUNNER_TEMP/$module.log" "$module.lean"
+          done
+          python3 ../research/transverse-cap/check_transverse.py
