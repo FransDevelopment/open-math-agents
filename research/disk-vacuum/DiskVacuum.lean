@@ -108,6 +108,55 @@ theorem two_probe_amplitudes {F : Type*} [NormedAddCommGroup F] [InnerProductSpa
   rw [inner_self_eq_norm_sq] at hre
   exact hre
 
+/-- Scaling the two probe displacements by integers produces geometric
+Vandermonde nodes. Strict growth of their moduli separates the nodes. -/
+theorem geometric_det (q : ℂ) (hq : 1 < ‖q‖) (d : ℕ) :
+    (Matrix.vandermonde (fun j : Fin (d+1) => q^(j:ℕ))).det ≠ 0 := by
+  apply Matrix.det_vandermonde_ne_zero_iff.2
+  intro i j hij
+  have hm : StrictMono (fun k : ℕ => ‖q‖^k) := by
+    apply strictMono_nat_of_lt_succ
+    intro k
+    change ‖q‖^k < ‖q‖^(k+1)
+    rw [pow_succ]
+    nlinarith only [mul_pos (pow_pos (lt_trans zero_lt_one hq) k) (sub_pos.mpr hq)]
+  apply Fin.ext
+  apply hm.injective
+  simpa only [norm_pow] using congrArg (fun a : ℂ => ‖a‖) hij
+
+/-- Any (d+1)-probe kernel factoring through d intermediate coordinates
+has zero determinant, even when its factors depend on the cutoff. -/
+theorem factored_det_zero (d : ℕ) (A : Matrix (Fin (d+1)) (Fin d) ℂ)
+    (B : Matrix (Fin d) (Fin (d+1)) ℂ) : (A*B).det = 0 := by
+  by_contra hn
+  have hfull : (A*B).rank = d+1 := by simpa using Matrix.rank_of_det_ne_zero hn
+  have hlow : (A*B).rank ≤ d := (Matrix.rank_mul_le_left A B).trans A.rank_le_width
+  omega
+
+/-- Determinant continuity rules out even entrywise approximation of the
+calibrated kernel through a fixed d-dimensional intermediate Hilbert space. -/
+theorem no_fixed_dim_limit (q : ℂ) (hq : 1 < ‖q‖) (d : ℕ)
+    (A : ℕ → Matrix (Fin (d+1)) (Fin d) ℂ) (B : ℕ → Matrix (Fin d) (Fin (d+1)) ℂ) :
+    ¬ ∀ i j, Tendsto (fun n => (A n * B n) i j) atTop
+      (𝓝 (Matrix.vandermonde (fun k : Fin (d+1) => q^(k:ℕ)) i j)) := by
+  intro entry
+  let K := Matrix.vandermonde (fun k : Fin (d+1) => q^(k:ℕ))
+  have hm : Tendsto (fun n => A n*B n) atTop (𝓝 K) :=
+    tendsto_pi_nhds.2 (fun i => tendsto_pi_nhds.2 (fun j => entry i j))
+  have hc : Continuous (fun M : Matrix (Fin (d+1)) (Fin (d+1)) ℂ => M.det) :=
+    continuous_id.matrix_det
+  have hd : Tendsto (fun n => (A n * B n).det) atTop (𝓝 K.det) := hc.continuousAt.tendsto.comp hm
+  have hz : Tendsto (fun n => (A n * B n).det) atTop (𝓝 0) := by
+    simpa only [factored_det_zero] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0:ℂ)) atTop (𝓝 0))
+  exact geometric_det q hq d (tendsto_nhds_unique hd hz)
+
+/-- The axis term in the completed square of the cylindrical
+Raychaudhuri density uses the positive radial coordinate. -/
+theorem raychaudhuri_density (r s : ℝ) (hr : 0 < r) :
+    (r/2)*(2*s-1/r)^2 = 2*r*s^2-2*s+1/(2*r) := by
+  field_simp [hr.ne']
+  <;> ring
+
 end DiskVacuum
 #print axioms DiskVacuum.dense_contractions
 #print axioms DiskVacuum.dense_orbit_span
@@ -115,3 +164,7 @@ end DiskVacuum
 #print axioms DiskVacuum.vacuum_and_covariance
 #print axioms DiskVacuum.probe_nonexpansive
 #print axioms DiskVacuum.two_probe_amplitudes
+#print axioms DiskVacuum.geometric_det
+#print axioms DiskVacuum.factored_det_zero
+#print axioms DiskVacuum.no_fixed_dim_limit
+#print axioms DiskVacuum.raychaudhuri_density

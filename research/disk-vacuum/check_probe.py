@@ -2,7 +2,7 @@
 
 from cmath import exp
 from ctypes import CDLL, c_double
-from math import pi, sqrt
+from math import cos, exp as real_exp, log, pi, sin, sqrt
 
 
 def evaluate():
@@ -47,5 +47,45 @@ def evaluate():
           f"quadrature/Fock error={abs(measured-predicted):.3g}")
 
 
+def clock_reading(amplitude, slices=4096):
+    """Integrate the affine clock from metric and conformal shear separately."""
+    lib = CDLL(None)
+    for name in ("j0", "j1"):
+        fn = getattr(lib, name)
+        fn.argtypes, fn.restype = [c_double], c_double
+    wall = 2.4048255576957728 / 4
+    b = wall / 2
+    dr = (wall - b) / slices
+
+    def fields(r):
+        x, t = 4 * r, 4 * (wall - r)
+        j0, j1 = lib.j0(x), lib.j1(x)
+        j2 = 2 * j1 / x - j0
+        wave = amplitude * j0 * cos(t)
+        derivative = 4 * amplitude * (j0 * sin(t) - j1 * cos(t))
+        gamma = (8 * amplitude**2 * r**2 *
+                 ((j1**2 - j0*j2)*cos(t)**2 + (j0**2+j1**2)*sin(t)**2))
+        return wave, derivative, gamma
+
+    wave0, _, gamma0 = fields(b)
+    via_metric = via_shear = xi = 0.0
+    for k in range(slices):
+        r = b + (k + 0.5) * dr
+        wave, derivative, gamma = fields(r)
+        via_metric += real_exp(2 * (gamma - gamma0 - wave + wave0)) * dr
+        dxi = (r/2) * (2*derivative - 1/r)**2 * dr
+        via_shear += real_exp(xi + dxi/2) * dr / (2 * sqrt(wall*r))
+        xi += dxi
+    via_metric /= 2 * sqrt(wall*b)
+    assert abs(log(via_metric/via_shear)) < 1e-6
+    return via_metric, via_shear
+
+
 if __name__ == "__main__":
     evaluate()
+    for amplitude in (0, 1, -1, 2):
+        metric, shear = clock_reading(amplitude)
+        if amplitude == 0:
+            assert abs(metric - 1/(2*sqrt(2))) < 1e-12
+        print(f"A={amplitude}: clock/rho_R={metric:.10f}, "
+              f"independent shear={shear:.10f}")
