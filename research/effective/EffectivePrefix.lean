@@ -5,6 +5,11 @@ open OMA.S_oeis_a182749
 
 namespace EffectivePrefix
 
+-- The largest explicit witness has 4489 digits.
+set_option exponentiation.threshold 5000
+set_option maxRecDepth 65536
+set_option maxHeartbeats 4000000
+
 private theorem square_witness (p q : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p)
     (hq : q.Prime) (hne : p ≠ q)
     (low : 10^(p*p-1) ≤ (p*q)^(p-1)) (high : (p*q)^(p-1) < 10^(p*p)) :
