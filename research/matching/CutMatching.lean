@@ -5,18 +5,18 @@ open Filter
 open scoped Topology BigOperators
 
 /-- Green's boundary identity for the first incoming mode has denominator
-λ²−ω². Every output frequency on the smaller disk exceeds this ω. -/
-theorem overlap_lower (h λ ω : ℝ) (hh : 0 ≤ h) (hω : 0 ≤ ω) (hlt : ω < λ) :
-    h/λ ≤ h*λ/(λ^2-ω^2) := by
-  have hl : 0 < λ := lt_of_le_of_lt hω hlt
-  have hp : 0 < λ^2-ω^2 := by nlinarith [mul_pos (sub_pos.mpr hlt) (by linarith : 0 < λ+ω)]
+freq²−ω². Every output frequency on the smaller disk exceeds this ω. -/
+theorem overlap_lower (h freq ω : ℝ) (hh : 0 ≤ h) (hω : 0 ≤ ω) (hlt : ω < freq) :
+    h/freq ≤ h*freq/(freq^2-ω^2) := by
+  have hl : 0 < freq := lt_of_le_of_lt hω hlt
+  have hp : 0 < freq^2-ω^2 := by nlinarith [mul_pos (sub_pos.mpr hlt) (by linarith : 0 < freq+ω)]
   apply (div_le_div_iff₀ hl hp).2
   nlinarith [mul_nonneg hh (sq_nonneg ω)]
 
 /-- With a constant position lift the leading boundary pole cancels. The
 conjugate bulk momentum in this particular comparison remains unlifted. -/
-theorem lifted_overlap (h λ ω : ℝ) (hl : λ ≠ 0) (hd : λ^2-ω^2 ≠ 0) :
-    h*λ/(λ^2-ω^2) - h/λ = h*ω^2/(λ*(λ^2-ω^2)) := by
+theorem lifted_overlap (h freq ω : ℝ) (hl : freq ≠ 0) (hd : freq^2-ω^2 ≠ 0) :
+    h*freq/(freq^2-ω^2) - h/freq = h*ω^2/(freq*(freq^2-ω^2)) := by
   field_simp
   <;> ring
 
@@ -79,6 +79,50 @@ theorem harmonic_growth (v : ℕ → ℝ) (c B : ℝ) (hc : 0 < c)
   have hx := (div_le_iff₀ hc).1 hn
   linarith [h n]
 
+/-- If u⁴ is the harmonic sum, rescaling the disk observable by u⁻³
+shrinks the reference variance and leaves at least k*u of input response. -/
+theorem separating_scale (u k response : ℝ) (hu : 0 < u) (hr : k*u^4 ≤ response) :
+    (u^4/2)/(u^3)^2 = 1/(2*u^2) ∧ k*u ≤ response/u^3 := by
+  constructor
+  · field_simp
+    <;> ring
+  · apply (le_div_iff₀ (pow_pos hu 3)).2
+    nlinarith
+
+/-- A sequence of contractive tests which vanishes on an approximating
+set vanishes on all vectors. In the application d is the coherent span,
+and A_n is the spectral projection for the interval [-1,1]. -/
+theorem extend_on_dense {E : Type*} [NormedAddCommGroup E]
+    (A : ℕ → E → E) (d : Set E)
+    (happrox : ∀ (x : E) (ε : ℝ), 0 < ε → ∃ y ∈ d, ‖x-y‖ < ε)
+    (hcontract : ∀ n x y, ‖A n x - A n y‖ ≤ ‖x-y‖)
+    (htest : ∀ y ∈ d, Tendsto (fun n => A n y) atTop (𝓝 0)) (x : E) :
+    Tendsto (fun n => A n x) atTop (𝓝 0) := by
+  apply Metric.tendsto_nhds.2
+  intro ε hε
+  obtain ⟨y,hyd,hxy⟩ := happrox x (ε/2) (by linarith)
+  have hy := Metric.tendsto_nhds.1 (htest y hyd) (ε/2) (by linarith)
+  filter_upwards [hy] with n hn
+  simpa only [dist_zero_right] using
+    (calc
+      dist (A n x) 0 ≤ dist (A n x) (A n y) + dist (A n y) 0 := dist_triangle _ _ _
+      _ < ε := by
+        rw [dist_eq_norm (A n x) (A n y)]
+        linarith [hcontract n x y])
+
+/-- Split a vector at one spectral projection to bound the norm of a
+second projection. The projections need not commute. -/
+theorem retained_norm {E : Type*} [NormedAddCommGroup E]
+    (P : E →+ E) (Epart : E → E) (δ : ℝ)
+    (hP : ∀ v, ‖P v‖ ≤ ‖v‖)
+    (hout : ∀ v, ‖P (v - Epart v)‖ ≤ δ * ‖v‖) (v : E) :
+    ‖P v‖ ≤ ‖Epart v‖ + δ * ‖v‖ := by
+  calc
+    ‖P v‖ = ‖P (Epart v) + P (v-Epart v)‖ := by
+      rw [← map_add]; congr 2; abel
+    _ ≤ ‖P (Epart v)‖ + ‖P (v-Epart v)‖ := norm_add_le _ _
+    _ ≤ _ := add_le_add (hP _) (hout _)
+
 end CutMatching
 
 #print axioms CutMatching.overlap_lower
@@ -88,3 +132,6 @@ end CutMatching
 #print axioms CutMatching.fidelity_upper
 #print axioms CutMatching.retention_vanishes
 #print axioms CutMatching.harmonic_growth
+#print axioms CutMatching.separating_scale
+#print axioms CutMatching.extend_on_dense
+#print axioms CutMatching.retained_norm

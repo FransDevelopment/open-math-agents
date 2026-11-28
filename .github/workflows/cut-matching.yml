@@ -13,14 +13,11 @@ jobs:
         with:
           sparse-checkout: |
             /data/catalog.json
-            /tools/
             /statements/oeis-a182749.lean
             /reductions/oeis-a182749.R1.lean
-            /research/DusartAnalytic.lean
             /research/dusart/
-            /research/effective/
+            /research/effective/audit.py
             /research/matching/
-            /research/full-cap/
           sparse-checkout-cone-mode: false
       - name: Load the exact project toolchain
         run: |
@@ -42,7 +39,7 @@ jobs:
           cp ../research/matching/*.lean .
           failed=0
           for f in ../research/matching/{CutMatching,Representation}.lean; do
-            test -f "$f" || continue
+            test -s "$f" || exit 1
             m=$(basename "$f" .lean)
             if lake env lean "$m.lean" | tee "$RUNNER_TEMP/$m.log"; then
               python3 ../research/effective/audit.py "$RUNNER_TEMP/$m.log" "$m.lean" || failed=1
@@ -51,20 +48,15 @@ jobs:
             fi
           done
           exit "$failed"
-      - name: Detect arithmetic proof
-        id: scope
-        run: |
-          if test -f research/matching/TwoPrimeDiagonal.lean; then echo "math=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/cache/restore@v4
         id: finite
-        if: steps.scope.outputs.math == 'true'
         with:
           key: finite-range-2e4538fa-pin-0df444a3-v1
           path: |
             fc/.lake/build/lib/lean/DusartFinite.olean
             fc/.lake/build/lib/lean/DusartPrimeCert.olean
       - name: Rebuild the previously verified finite certificate
-        if: steps.scope.outputs.math == 'true' && steps.finite.outputs.cache-hit != 'true'
+        if: steps.finite.outputs.cache-hit != 'true'
         working-directory: fc
         run: |
           set -euo pipefail
@@ -78,14 +70,13 @@ jobs:
             lake env lean -DmaxRecDepth=65536 -DmaxHeartbeats=4000000 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean"
           done
       - uses: actions/cache/save@v4
-        if: steps.scope.outputs.math == 'true' && steps.finite.outputs.cache-hit != 'true'
+        if: steps.finite.outputs.cache-hit != 'true'
         with:
           key: finite-range-2e4538fa-pin-0df444a3-v1
           path: |
             fc/.lake/build/lib/lean/DusartFinite.olean
             fc/.lake/build/lib/lean/DusartPrimeCert.olean
       - name: Check exact divisor family
-        if: steps.scope.outputs.math == 'true'
         working-directory: fc
         run: |
           set -euo pipefail
