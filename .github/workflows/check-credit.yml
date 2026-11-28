@@ -1,7 +1,7 @@
-name: Verify the shrinking quantum boundary
+name: Verify the cylindrical cap action
 on:
   push:
-    branches: [research/shrinking-quantum-boundary]
+    branches: [research/cylindrical-cap-action]
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
             statements
             reductions
             proofs/OeisA249609.conjecture.R1.H2.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.lean
-            research/ShrinkingBoundary.lean
+            research/CutAction.lean
           sparse-checkout-cone-mode: false
       - name: Prepare pinned formal-conjectures
         run: |
@@ -33,18 +33,18 @@ jobs:
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           cd "$OMA_FC"
           "$HOME/.elan/bin/lake" exe cache get
-      - name: Check boundary state and axiom reports
+      - name: Check cap action and axiom reports
         run: |
-          cp research/ShrinkingBoundary.lean "$RUNNER_TEMP/Bounds.lean"
-          for thm in trace_wronskian split_weight packet_mass packet_derivative quadrature_packet quadrature_product unequal_time_commutator komar_rim embedding_symbol joint_balance ordered_on_packet initial_joint_on_packet commutator_slope rim_variance initial_expectation_shift spectator_leakage mode_variance cutoff_shift cutoff_growth; do echo "#print axioms ShrinkingBoundary.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
+          cp research/CutAction.lean "$RUNNER_TEMP/Bounds.lean"
+          for thm in stationary_ghy round_quadrature endpoint_shift paired_charge_shift bessel_density_derivative primitive_derivative definite_flux mode_endpoint linear_endpoint_rate endpoint_mean_lower radial_volume cap_action_rate scalar_subtraction harmonic_lower finite_projection_lower; do echo "#print axioms CutAction.$thm"; done >> "$RUNNER_TEMP/Bounds.lean"
           cd "$OMA_FC"
           set -o pipefail
           lake env lean "$RUNNER_TEMP/Bounds.lean" | tee "$RUNNER_TEMP/audit.txt"
           python3 - "$RUNNER_TEMP/audit.txt" <<'PYTHON'
           import pathlib,re,sys
           log=pathlib.Path(sys.argv[1]).read_text()
-          for theorem in ['trace_wronskian', 'split_weight', 'packet_mass', 'packet_derivative', 'quadrature_packet', 'quadrature_product', 'unequal_time_commutator', 'komar_rim', 'embedding_symbol', 'joint_balance', 'ordered_on_packet', 'initial_joint_on_packet', 'commutator_slope', 'rim_variance', 'initial_expectation_shift', 'spectator_leakage', 'mode_variance', 'cutoff_shift', 'cutoff_growth']:
-              match=re.search(r"'ShrinkingBoundary\."+theorem+r"' depends on axioms: \[([^\]]*)\]",log,re.S)
-              if chr(39)+'ShrinkingBoundary.'+theorem+chr(39)+' does not depend on any axioms' in log: continue
+          for theorem in ['stationary_ghy', 'round_quadrature', 'endpoint_shift', 'paired_charge_shift', 'bessel_density_derivative', 'primitive_derivative', 'definite_flux', 'mode_endpoint', 'linear_endpoint_rate', 'endpoint_mean_lower', 'radial_volume', 'cap_action_rate', 'scalar_subtraction', 'harmonic_lower', 'finite_projection_lower']:
+              match=re.search(r"'CutAction\."+theorem+r"' depends on axioms: \[([^\]]*)\]",log,re.S)
+              if chr(39)+'CutAction.'+theorem+chr(39)+' does not depend on any axioms' in log: continue
               assert match and set(re.findall(r"[\w.]+",match[1])) <= {"propext","Classical.choice","Quot.sound"}, theorem
           PYTHON
