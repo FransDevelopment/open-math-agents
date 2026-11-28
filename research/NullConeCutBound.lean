@@ -75,10 +75,22 @@ theorem gns_cut_error {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrdered
     rw [← map_sub]
     exact (K k).norm_starProjection_apply_le _
 
+/-- The eigenvalue of the frequency-weighted occupation operator in (4.32). -/
+noncomputable def modeEnergy {N : ℕ} (n : Fin N → ℕ) : ℝ :=
+  ∑ k : Fin N, ((k.val + 1 : ℕ) : ℝ) * n k
+
+/-- Occupation is unrestricted even for a single retained mode. Thus the
+generator in (4.32) has no uniform eigenvalue bound on these eigenstates. -/
+theorem single_mode_energy_unbounded (B : ℝ) :
+    ∃ n : Fin 1 → ℕ, B < modeEnergy n := by
+  obtain ⟨j, hj⟩ := exists_nat_gt B
+  refine ⟨fun _ => j, ?_⟩
+  simpa [modeEnergy, Fin.sum_univ_one] using hj
+
 /-- The finite radial-mode rotation of equation (4.32), on occupation amplitudes.
 Index k has physical frequency k+1. Occupations themselves are unbounded. -/
 noncomputable def rotateModes {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ) (n : Fin N → ℕ) : ℂ :=
-  Complex.exp (((-t * ∑ k : Fin N, ((k.val + 1 : ℕ) : ℝ) * n k : ℝ) : ℂ) * Complex.I) * c n
+  Complex.exp (((-t * modeEnergy n : ℝ) : ℂ) * Complex.I) * c n
 
 theorem rotateModes_norm {N : ℕ} (t : ℝ) (c : (Fin N → ℕ) → ℂ) (n : Fin N → ℕ) :
     ‖rotateModes t c n‖ = ‖c n‖ := by
@@ -116,13 +128,14 @@ def metric (F N Vx Vy : ℝ) (a b : Components) : ℝ :=
 def normal (N bt bx by' : ℝ) (a : Components) : ℝ :=
   N*(a.v-bt*a.t-bx*a.x-by'*a.y)
 
-def raised (F N Vx Vy bt bx by' : ℝ) : Components :=
+noncomputable def raised (F N Vx Vy bt bx by' : ℝ) : Components :=
   ⟨-1, F/N + bt - Vx*bx - Vy*by', Vx-N*bx, Vy-N*by'⟩
 
 theorem metric_dual (F N Vx Vy bt bx by' : ℝ) (hN : N ≠ 0) (a : Components) :
     metric F N Vx Vy (raised F N Vx Vy bt bx by') a = normal N bt bx by' a := by
   simp only [metric, raised, normal]
-  field_simp [hN] <;> ring
+  field_simp [hN]
+  ring
 
 /-- A graph motion keeps this normal null precisely for the velocity determined
 by (B.8d). This concerns a null boundary, including one bounding a cap. -/
@@ -132,7 +145,8 @@ theorem null_iff_velocity (F N Vx Vy bt bx by' : ℝ) (hN : N ≠ 0) :
   have eval : normal N bt bx by' (raised F N Vx Vy bt bx by') =
       (2*N)*(bt - (Vx*bx + Vy*by' - F/(2*N) - N*(bx^2+by'^2)/2)) := by
     simp only [normal, raised]
-    field_simp [hN] <;> ring
+    field_simp [hN]
+    ring
   rw [eval, mul_eq_zero]
   simp [hN, sub_eq_zero]
 
