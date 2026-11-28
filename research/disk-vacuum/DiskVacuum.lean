@@ -1,0 +1,113 @@
+import Mathlib
+
+namespace DiskVacuum
+open Filter
+open scoped Topology
+
+/-- Uniformly nonexpansive maps need only be tested on a dense set. -/
+theorem dense_contractions {E F : Type*} [PseudoMetricSpace E] [PseudoMetricSpace F]
+    (A : ℕ → E → F) (U : E → F) (s : Set E) (hd : Dense s)
+    (hA : ∀ n x y, dist (A n x) (A n y) ≤ dist x y)
+    (hU : ∀ x y, dist (U x) (U y) ≤ dist x y)
+    (h : ∀ x ∈ s, Tendsto (fun n => A n x) atTop (𝓝 (U x))) :
+    ∀ x, Tendsto (fun n => A n x) atTop (𝓝 (U x)) := by
+  intro x
+  apply Metric.tendsto_nhds.2
+  intro ε hε
+  obtain ⟨y, hy, hxy⟩ := Metric.mem_closure_iff.1 (hd x) (ε/3) (by linarith)
+  filter_upwards [Metric.tendsto_nhds.1 (h y hy) (ε/3) (by linarith)] with n hn
+  have hu := hU y x
+  rw [dist_comm y x] at hu
+  linarith [hA n x y, dist_triangle (A n x) (A n y) (U x),
+    dist_triangle (A n y) (U y) (U x)]
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+/-- The orbit itself need not be dense; its finite linear combinations
+suffice for a sequence of linear contractions. -/
+theorem dense_orbit_span {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+    (A : ℕ → E →L[ℂ] F) (U : E →L[ℂ] F) (s : Set E)
+    (hd : Dense (Submodule.span ℂ s : Set E))
+    (hA : ∀ n x y, dist (A n x) (A n y) ≤ dist x y)
+    (hU : ∀ x y, dist (U x) (U y) ≤ dist x y)
+    (h : ∀ x ∈ s, Tendsto (fun n => A n x) atTop (𝓝 (U x))) :
+    ∀ x, Tendsto (fun n => A n x) atTop (𝓝 (U x)) := by
+  apply dense_contractions (fun n x => A n x) (fun x => U x) _ hd hA hU
+  intro x hx
+  refine Submodule.span_induction (p := fun x _ => Tendsto (fun n => A n x) atTop (𝓝 (U x)))
+    h ?_ ?_ ?_ hx
+  · simpa using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0:F)) atTop (𝓝 0))
+  · intro x y _ _ hx hy
+    simpa using hx.add hy
+  · intro c x _ hx
+    simpa using hx.const_smul c
+
+/-- For a contraction image with target of full norm, the mixed real
+matrix element alone suffices. No convergence in norm is assumed. -/
+theorem mixed_to_vector (x : ℕ → E) (y : E)
+    (hb : ∀ n, ‖x n‖ ≤ ‖y‖)
+    (hm : Tendsto (fun n => RCLike.re (inner ℂ (x n) y)) atTop (𝓝 (‖y‖^2))) :
+    Tendsto x atTop (𝓝 y) := by
+  apply Metric.tendsto_nhds.2
+  intro ε hε
+  have he : ‖y‖^2-ε^2/2 < ‖y‖^2 := by nlinarith [sq_pos_of_pos hε]
+  filter_upwards [hm.eventually_const_lt he] with n hn
+  rw [dist_eq_norm]
+  by_contra! hg
+  have hsq := mul_self_le_mul_self hε.le hg
+  have hsmall := mul_self_le_mul_self (norm_nonneg (x n)) (hb n)
+  have hid := @norm_sub_sq ℂ _ E _ _ (x n) y
+  nlinarith
+
+/-- Approximate covariance transports the single vacuum test to each orbit
+vector. V x denotes the output-side operator for the orbit vector x. -/
+theorem vacuum_and_covariance (A : ℕ → E →L[ℂ] E) (U : E →L[ℂ] E) (Ω : E)
+    (s : Set E) (hd : Dense (Submodule.span ℂ s : Set E)) (V : E → E →L[ℂ] E)
+    (hA : ∀ n x y, dist (A n x) (A n y) ≤ dist x y)
+    (hU : ∀ x y, dist (U x) (U y) ≤ dist x y)
+    (hb : ∀ n, ‖A n Ω‖ ≤ ‖U Ω‖)
+    (hm : Tendsto (fun n => RCLike.re (inner ℂ (A n Ω) (U Ω))) atTop (𝓝 (‖U Ω‖^2)))
+    (ht : ∀ x ∈ s, U x = V x (U Ω))
+    (hcov : ∀ x ∈ s, Tendsto (fun n => A n x - V x (A n Ω)) atTop (𝓝 0)) :
+    ∀ x, Tendsto (fun n => A n x) atTop (𝓝 (U x)) := by
+  have hv := mixed_to_vector (fun n => A n Ω) (U Ω) hb hm
+  apply dense_orbit_span A U s hd hA hU
+  intro x hx
+  have htrans := (V x).continuous.continuousAt.tendsto.comp hv
+  have h := (hcov x hx).add htrans
+  simpa [Function.comp_def, ht x hx] using h
+
+/-- A unit-ball vector gives a nonexpansive output probe. -/
+theorem probe_nonexpansive (v : E) (hv : ‖v‖ ≤ 1) (a b : E) :
+    dist (innerSL ℂ v a) (innerSL ℂ v b) ≤ dist a b := by
+  rw [dist_eq_norm, dist_eq_norm, ← map_sub, innerSL_apply_apply]
+  exact (norm_inner_le_norm _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hv)
+
+/-- Two-sided scalar amplitudes on independently total probe sets imply
+strong convergence to the nominated isometry. Only unit-ball input probes
+are needed. No insertion of an inverse target evolution is assumed. -/
+theorem two_probe_amplitudes (A : ℕ → E →L[ℂ] E) (U : E →L[ℂ] E)
+    (s t : Set E) (hd : Dense (Submodule.span ℂ s : Set E))
+    (ht : Dense (Submodule.span ℂ t : Set E))
+    (hA : ∀ n x y, dist (A n x) (A n y) ≤ dist x y)
+    (hU : ∀ x y, dist (U x) (U y) ≤ dist x y)
+    (hb : ∀ x ∈ s, ∀ n, ‖A n x‖ ≤ ‖U x‖) (hu : ∀ x ∈ s, ‖U x‖ ≤ 1)
+    (hp : ∀ x ∈ s, ∀ y ∈ t, Tendsto (fun n => inner ℂ (A n x) y) atTop
+      (𝓝 (inner ℂ (U x) y))) :
+    ∀ x, Tendsto (fun n => A n x) atTop (𝓝 (U x)) := by
+  apply dense_orbit_span A U s hd hA hU
+  intro x hx
+  have h := dense_orbit_span (fun n => innerSL ℂ (A n x)) (innerSL ℂ (U x)) t ht
+    (fun n => probe_nonexpansive _ ((hb x hx n).trans (hu x hx)))
+    (probe_nonexpansive _ (hu x hx)) (hp x hx) (U x)
+  apply mixed_to_vector _ _ (hb x hx)
+  have hre := Complex.continuous_re.continuousAt.tendsto.comp h
+  simpa [Function.comp_def, innerSL_apply_apply, inner_self_eq_norm_sq_to_K] using hre
+
+end DiskVacuum
+#print axioms DiskVacuum.dense_contractions
+#print axioms DiskVacuum.dense_orbit_span
+#print axioms DiskVacuum.mixed_to_vector
+#print axioms DiskVacuum.vacuum_and_covariance
+#print axioms DiskVacuum.probe_nonexpansive
+#print axioms DiskVacuum.two_probe_amplitudes
