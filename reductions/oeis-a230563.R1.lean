@@ -16,7 +16,7 @@ def H2 : Prop := ∀ d ∈ ([8, 9, 10, 12, 15, 25] : List ℕ), ∀ x y z u v w 
     0 < x → x ≤ y → y ≤ z → 0 < u → u ≤ v → v ≤ w →
     x ^ d + y ^ d + z ^ d = u ^ d + v ^ d + w ^ d → (x, y, z) = (u, v, w)
 
-private theorem exponent_divisor (n : ℕ) (hn : 7 ≤ n) :
+theorem exponent_divisor (n : ℕ) (hn : 7 ≤ n) :
     ∃ d, d ∣ n ∧ ((d.Prime ∧ 7 ≤ d) ∨ d ∈ ([8, 9, 10, 12, 15, 25] : List ℕ)) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
