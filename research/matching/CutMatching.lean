@@ -171,7 +171,7 @@ theorem finite_corner_witness {D F : Type*} [NormedAddCommGroup D] [NormedSpace 
         apply descend
         rw [right, map_smul, right] }
   apply hunbounded
-  have heq : (fun x => B (L x)) = (fun x => T x) := by
+  have heq : (fun x => B (L x)) = (T : D → ℝ) := by
     funext x
     exact descend _ _ (right _)
   rw [← heq]
