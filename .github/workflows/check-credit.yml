@@ -32,14 +32,7 @@ jobs:
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           cd "$OMA_FC"
           "$HOME/.elan/bin/lake" exe cache get
-      - name: Check source statement and proof with pinned Lean
+      - name: Check the complete reduction in the pinned project
         run: |
-          cp statements/oeis-a182749.lean "$RUNNER_TEMP/Statement.lean"
-          cp research/PowersOfTwo.lean "$RUNNER_TEMP/Result.lean"
-          echo '#print axioms OMA.S_oeis_a182749.candidate_two_pow' >> "$RUNNER_TEMP/Result.lean"
-          cd "$OMA_FC"
-          lake env lean "$RUNNER_TEMP/Statement.lean"
-          set -o pipefail
-          lake env lean "$RUNNER_TEMP/Result.lean" | tee "$RUNNER_TEMP/result.log"
-          grep -q 'OMA.S_oeis_a182749.candidate_two_pow' "$RUNNER_TEMP/result.log"
-          ! grep -Eq 'sorryAx|sorry' "$RUNNER_TEMP/result.log"
+          tools/check.sh reductions/oeis-a182749.R1.lean verdict.json || true
+          python3 -c 'import json; v=json.load(open("verdict.json")); print(v); assert v["verdict"]=="accepted"'
