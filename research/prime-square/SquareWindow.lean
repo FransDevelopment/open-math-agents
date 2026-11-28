@@ -156,7 +156,9 @@ theorem first_exists {p : ℕ} (hp : 0 < p) : ∃ q, First p q := by
   have hex : ∃ q, P q := by
     obtain ⟨q,hbig,hq⟩ := Nat.exists_infinite_primes (10^(p+1)+p+1)
     have hle : q ≤ p*q := by simpa using Nat.mul_le_mul_right q hp
-    exact ⟨q,hq,by omega,by omega⟩
+    have hpq : p < 10^(p+1)+p+1 := Nat.lt_succ_of_le (Nat.le_add_left _ _)
+    have ht : 10^(p+1) ≤ 10^(p+1)+p+1 := (Nat.le_add_right _ _).trans (Nat.le_succ _)
+    exact ⟨q,hq,(hpq.trans_le hbig).ne,(ht.trans hbig).trans hle⟩
   obtain ⟨hq,hne,hl⟩ := (show P (Nat.find hex) from Nat.find_spec hex)
   exact ⟨Nat.find hex,⟨hq,hne,hl,fun r hr hpr hlr =>
     Nat.find_min' hex (show P r from ⟨hr,hpr,hlr⟩)⟩⟩
