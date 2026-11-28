@@ -85,14 +85,14 @@ def unitaryEvolution (ω : ℕ → ℝ≥0) (t : ℝ) : Fock ≃ₗᵢ[ℂ] Fock
 /-- Uniform in every occupation and mode, hence strong continuity at zero.
 The group law transports this estimate to any time. -/
 theorem time_error (ω : ℕ → ℝ≥0) (t : ℝ) (ht : |t| ≤ 1/2) (c : Fock) :
-    ‖evolve ω t c - c‖ ≤ 4*|t|*‖c‖ := by
-  have hp : 0 ≤ 4*|t| := by positivity
-  have bound : ‖evolve ω t c - c‖ ≤ ‖(4*|t|) • c‖ := by
+    ‖evolve ω t c - c‖ ≤ 4 * |t| * ‖c‖ := by
+  have hp : 0 ≤ 4 * |t| := by positivity
+  have bound : ‖evolve ω t c - c‖ ≤ ‖(4 * |t|) • c‖ := by
     apply lp.norm_mono (by norm_num)
     intro n
     have he : 0 ≤ level ω n ∧ level ω n < 2 :=
       energy_bounds (NNReal.coe_nonneg _)
-    have hz : ‖(((-t*level ω n : ℝ) : ℂ)*Complex.I)‖ = |t|*level ω n := by
+    have hz : ‖(((-t*level ω n : ℝ) : ℂ)*Complex.I)‖ = |t| * level ω n := by
       simp [norm_mul, abs_mul, abs_of_nonneg he.1]
     have small : |t| * level ω n ≤ 1 := by
       calc
@@ -100,7 +100,7 @@ theorem time_error (ω : ℕ → ℝ≥0) (t : ℝ) (ht : |t| ≤ 1/2) (c : Fock
         _ ≤ _ := by linarith
     have h := Complex.norm_exp_sub_one_le (hz.trans_le small)
     rw [hz] at h
-    change ‖phase t (level ω n) * c n - c n‖ ≤ ‖(4*|t|) • c n‖
+    change ‖phase t (level ω n) * c n - c n‖ ≤ ‖(4 * |t|) • c n‖
     rw [← sub_one_mul, norm_mul, norm_smul, Real.norm_of_nonneg hp]
     apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
     exact h.trans (by nlinarith [mul_nonneg (abs_nonneg t) (sub_nonneg.mpr he.2.le)])
@@ -140,7 +140,7 @@ theorem odd_killed (u : ℝ) (c : ℂ) (f : ℝ → ℂ) (hf : ∀ y, f (-y) = -
   have hg (v : ℝ) : g (-v) = -g v := by simp [g, hf]
   have hi := integral_neg_eq_self g volume
   simp only [hg, integral_neg] at hi
-  linear_combination (norm_num1) (-1/2 : ℂ) * hi
+  linear_combination (-1/2 : ℂ) * hi
 
 /-- At frequency four, the odd levels n=1 and n=3 have distinct spectral
 energies. The midpoint generator is 2I on both, even after a common shift. -/
@@ -158,7 +158,7 @@ theorem odd_interference :
   have hangle : -t * dispersion 12 = -t * dispersion 4 - Real.pi := by
     dsimp [t]
     field_simp
-    <;> ring
+    ring
   change phase t _ + phase t _ = 0
   unfold phase
   rw [hangle, Complex.ofReal_sub, sub_mul, Complex.exp_sub, Complex.exp_pi_mul_I]
@@ -185,16 +185,16 @@ theorem gaussian_rank_one_norm :
 /-- In a common operator space the product Gaussian remainder vanishes in
 norm whenever its N-mode bound is 2⁻ᴺ. Continuity of the operator exponential
 then takes the literal unrenormalized Weyl evolution to a scalar evolution. -/
-theorem weyl_cutoff_limit {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-    (W : ℕ → E →L[ℂ] E) (hW : ∀ n, ‖W n‖ ≤ (1/2 : ℝ)^n) (t : ℝ) :
+theorem weyl_cutoff_limit {B : Type*} [NormedRing B] [NormedAlgebra ℚ B] [NormedAlgebra ℂ B] [CompleteSpace B]
+    (W : ℕ → B) (hW : ∀ n, ‖W n‖ ≤ (1/2 : ℝ)^n) (t : ℝ) :
     Tendsto (fun n => NormedSpace.exp (((-t : ℝ) * Complex.I) •
-      ((2 : E →L[ℂ] E) * (1 - W n)))) atTop
-      (𝓝 (NormedSpace.exp (((-t : ℝ) * Complex.I) • (2 : E →L[ℂ] E)))) := by
+      ((2 : B) * (1 - W n)))) atTop
+      (𝓝 (NormedSpace.exp (((-t : ℝ) * Complex.I) • (2 : B)))) := by
   have hw : Tendsto W atTop (𝓝 0) :=
     squeeze_zero_norm hW (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num))
-  have h := ((tendsto_const_nhds (x := (1 : E →L[ℂ] E))).sub hw).const_mul (2 : E →L[ℂ] E)
+  have h := ((tendsto_const_nhds (x := (1 : B))).sub hw).const_mul (2 : B)
   have h' := h.const_smul (((-t : ℝ) : ℂ) * Complex.I)
-  simpa using (NormedSpace.exp_continuous.continuousAt.tendsto.comp h')
+  simpa using h'.exp
 
 /-- Moving the rim in auxiliary Einstein–Rosen time T gives
 dγ/dT = γ_T + R'γ_r, with γ_T and γ_r from the vacuum constraints. -/
