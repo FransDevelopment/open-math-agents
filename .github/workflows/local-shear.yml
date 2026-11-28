@@ -34,3 +34,4 @@ jobs:
           cp ../research/local-shear/LocalShear.lean .
           lake env lean LocalShear.lean | tee "$RUNNER_TEMP/LocalShear.log"
           python3 ../research/effective/audit.py "$RUNNER_TEMP/LocalShear.log" LocalShear.lean
+          python3 ../research/local-shear/check_shear.py

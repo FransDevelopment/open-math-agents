@@ -103,9 +103,38 @@ theorem remove_regulator (a : ℕ → ℝ) (g : ℕ → ℕ → ℝ) (K : ℝ)
     tendsto_finsetSum _ (fun k _ => hg k)
   exact le_of_tendsto h (Filter.Eventually.of_forall (fun m => hb m N))
 
+/-- Raw linear coefficient at the anchored wall, prior to mode normalization. -/
+theorem wall_coefficient (R f s : ℝ) (hr : 0<R) (hf : 0<f) :
+    0 < f/(4*R)-2*s*0 := by simpa using (div_pos hf (show 0<4*R by positivity))
+
+/-- The wall jets of the transported frame preclude proportionality to the anchor. -/
+theorem wall_jet_obstruction (R P f f₁ f₂ s s₁ : ℝ)
+    (hr : 0<R) (hp : 0<P) (hf : f≠0) (h₁ : f₁=f/(2*R))
+    (h₂ : f₂=3*f/(4*R^2)) (hs₁ : s₁=s/R) (hs : s=P+1/(2*R)) :
+    f₂*s-f₁*s₁ ≠ 4*s^3*f := by
+  have hsp : 0<s := by rw [hs]; positivity
+  have hRs : 2*R*s=2*R*P+1 := by rw [hs]; field_simp [hr.ne']; ring
+  have ha : 0<4*R*s-1 := by nlinarith [mul_pos hr hp]
+  have hb : 0<4*R*s+1 := by positivity
+  have hc : 0<16*R^2*s^2-1 := by nlinarith only [mul_pos ha hb]
+  have ident : (4*s^3*f-(f₂*s-f₁*s₁))*(4*R^2)=f*s*(16*R^2*s^2-1) := by
+    rw [h₁,h₂,hs₁]
+    field_simp [hr.ne'] <;> ring
+  intro heq
+  rw [heq,sub_self,zero_mul] at ident
+  exact (mul_ne_zero (mul_ne_zero hf hsp.ne') hc.ne') ident.symm
+
+/-- A two-smear combination kills the anchor and retains the determinant. -/
+theorem two_smear (L₁ L₂ s₁ s₂ : ℝ) :
+    s₂*s₁+(-s₁)*s₂=0 ∧ s₂*L₁+(-s₁)*L₂=L₁*s₂-L₂*s₁ := by
+  constructor <;> ring
+
 end LocalShear
 #print axioms LocalShear.decreasing_weights
 #print axioms LocalShear.weighted_young
 #print axioms LocalShear.square_summable
 #print axioms LocalShear.squeeze_weight
 #print axioms LocalShear.remove_regulator
+#print axioms LocalShear.wall_coefficient
+#print axioms LocalShear.wall_jet_obstruction
+#print axioms LocalShear.two_smear
