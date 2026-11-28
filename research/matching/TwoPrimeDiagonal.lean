@@ -11,10 +11,10 @@ private theorem semiprime (x : ℝ) (hx : 10^13 ≤ x) :
       x < (r:ℝ)*q ∧ (r:ℝ)*q ≤ x*(1+1/2500) := by
   let s := ⌊x/800000⌋₊
   have hs : 1 ≤ s := (Nat.le_floor_iff' one_ne_zero).mpr (by norm_num at hx ⊢; linarith)
-  obtain ⟨q,hq,hlo,hhi⟩ := Nat.exists_prime_lt_and_le_two_mul s hs
+  obtain ⟨q,hq,hlo,hhi⟩ := Nat.exists_prime_lt_and_le_two_mul s (by omega)
   have hxq : x/800000 < q := Nat.lt_of_floor_lt hlo
   have hsf : (s:ℝ) ≤ x/800000 := Nat.floor_le (by norm_num at hx; linarith)
-  have hhi' : (q:ℝ) ≤ 2*s := by exact_mod_cast hhi
+  have hhi' : (q:ℝ) ≤ 2*(s:ℝ) := by exact_mod_cast hhi
   have hq0 : 0 < (q:ℝ) := by exact_mod_cast hq.pos
   let y := x/(q:ℝ)
   have hyl : 400000 ≤ y := (le_div_iff₀ hq0).mpr (by linarith)
@@ -46,7 +46,9 @@ private theorem width (k : ℕ) (hk : k ≤ 5000) : (1+1/2500:ℝ)^k < 10 := cal
   _ ≤ (Real.exp (1/2500))^k := pow_le_pow_left₀ (by norm_num)
     (by simpa only [add_comm] using Real.add_one_le_exp (1/2500:ℝ)) _
   _ = Real.exp ((k:ℝ)*(1/2500)) := (Real.exp_nat_mul _ _).symm
-  _ ≤ Real.exp 2 := Real.exp_le_exp.mpr (by have hk' : (k:ℝ) ≤ 5000 := by exact_mod_cast hk; linarith)
+  _ ≤ Real.exp 2 := Real.exp_le_exp.mpr (by
+    have hk' : (k:ℝ) ≤ 5000 := by exact_mod_cast hk
+    linarith only [hk'])
   _ = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
   _ < 10 := by nlinarith [Real.exp_one_lt_three, Real.exp_pos 1,
     mul_self_lt_mul_self (Real.exp_pos 1).le Real.exp_one_lt_three]
