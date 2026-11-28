@@ -3,18 +3,18 @@ import Std
 namespace Erdos142Finite
 
 /-- A true entry is omitted from the progression-free set. Use positions 0,...,n-1. -/
-def holes (omit : Nat → Bool) (a : Nat) : Nat → Nat
+def holes (missing : Nat → Bool) (a : Nat) : Nat → Nat
   | 0 => 0
-  | n+1 => holes omit a n + (if omit (a+n) then 1 else 0)
+  | n+1 => holes missing a n + (if missing (a+n) then 1 else 0)
 
-def Hits (omit : Nat → Bool) (k n : Nat) : Prop :=
-  ∀ a d, 0 < d → a + (k-1)*d < n → ∃ i < k, omit (a+i*d) = true
+def Hits (missing : Nat → Bool) (k n : Nat) : Prop :=
+  ∀ a d, 0 < d → a + (k-1)*d < n → ∃ i < k, missing (a+i*d) = true
 
 theorem holes_append (f : Nat → Bool) (a m n : Nat) :
     holes f a (m+n) = holes f a m + holes f (a+m) n := by
   induction n with
   | zero => simp [holes]
-  | succ n ih => simp [Nat.add_succ, holes, ih, Nat.add_assoc]
+  | succ n ih => simp only [Nat.add_succ, holes, ih, Nat.add_assoc]
 
 private theorem hole_in_block {f : Nat → Bool} {a i n : Nat}
     (hi : i < n) (hf : f (a+i) = true) : 1 ≤ holes f a n := by
@@ -48,7 +48,7 @@ theorem pivot_bound {f : Nat → Bool} {k t : Nat} (hk : 2 ≤ k)
   obtain ⟨j, hj, hf⟩ := h 0 k (by omega) (by simpa using Nat.lt_succ_of_le hspan)
   simp only [Nat.zero_add] at hf
   have hjt : j ≤ t := by omega
-  have partition : j*k + (t-j)*k = t*k := by rw [← Nat.add_mul]; congr 1; omega
+  have partition : j*k + (t-j)*k = t*k := by rw [← Nat.add_mul, Nat.add_comm j, Nat.sub_add_cancel hjt]
   have left := disjoint_blocks (by omega : 0 < k) h 0 j (by omega)
   have right := disjoint_blocks (by omega : 0 < k) h (j*k+1) (t-j) (by omega)
   have decomp : t*k+1 = (j*k+1)+(t-j)*k := by omega
