@@ -61,3 +61,24 @@ for amplitude in (0., 1.):
     estimate = 2*a2 - a1
     print(f"A={amplitude:g} joint quintic={target:.9f} extrapolated={estimate:.9f}")
     assert abs(estimate/target-1) < 1e-5
+
+# Resolve two independent modes in the common Fock vacuum, displacing the first.
+modes = jn_zeros(0, 2)/R
+for amplitude in (0., 1.):
+    combined_L = 0
+    for j, freq in enumerate(modes):
+        rim = j1(freq*R)
+        mass = 2*R**2*rim**2
+        position = (a+a.T)/np.sqrt(2*freq)
+        if j == 0:
+            position = position + np.sqrt(mass)*amplitude*unit
+        op = np.kron(position, unit) if j == 0 else np.kron(unit, position)
+        combined_L = combined_L + freq*rim*op/np.sqrt(mass)
+    U = np.eye(64) + 2*R*combined_L
+    E = (3*np.eye(64)-U@U)/2
+    variance = (E@E)[0,0]-E[0,0]**2
+    mu = 1+2*R*omega*j1(omega*R)*amplitude
+    S = modes.sum()
+    expected = mu**2*S + S**2/2
+    print(f"A={amplitude:g} two-mode variance={variance:.9f} formula={expected:.9f}")
+    assert abs(variance-expected)<1.e-8

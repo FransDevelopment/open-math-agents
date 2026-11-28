@@ -101,8 +101,11 @@ open MeasureTheory (volume)
 
 private theorem ordered_inner (Γ u : ℝ) :
     (∫ v in (0:ℝ)..u, Γ*(v-u)) = (-Γ/2)*u^2 := by
-  rw [integral_const_mul, integral_sub (continuous_id.intervalIntegrable _ _)
-    (continuous_const.intervalIntegrable _ _), integral_id, integral_const]
+  have split : (∫ v in (0:ℝ)..u, v-u) =
+      (∫ v in (0:ℝ)..u, v) - (∫ _v in (0:ℝ)..u, u) :=
+    intervalIntegral.integral_sub (f := fun v : ℝ => v) (g := fun _ : ℝ => u)
+      (continuous_id.intervalIntegrable _ _) (continuous_const.intervalIntegrable _ _)
+  rw [integral_const_mul, split, integral_id, integral_const]
   simp only [zero_pow (by decide : (2:ℕ)≠0), sub_zero, smul_eq_mul]
   ring
 
@@ -215,6 +218,28 @@ theorem joint_dyson_quintic (Γ R t : ℝ) :
     field_simp
     ring
 
+/-- For a Gaussian U with mean μ and variance S, the norm squared of
+((3-U²)/2-c)Ω separates into the variance and the squared bias. -/
+theorem gaussian_shift_norm (μ S c m₂ m₄ : ℝ)
+    (h₂ : m₂=μ^2+S) (h₄ : m₄=μ^4+6*μ^2*S+3*S^2) :
+    ((3-2*c)^2-2*(3-2*c)*m₂+m₄)/4 =
+      μ^2*S+S^2/2+((3-m₂)/2-c)^2 := by
+  rw [h₂,h₄]
+  ring
+
+/-- Every real scalar subtraction retains the diverging variance if the mode
+frequency sum tends to infinity. The input is the common-space norm squared. -/
+theorem shift_norm_diverges (μ : ℝ) (S c : ℕ → ℝ)
+    (hS : Filter.Tendsto S Filter.atTop Filter.atTop) :
+    Filter.Tendsto (fun n => μ^2*S n+(S n)^2/2+((3-(μ^2+S n))/2-c n)^2)
+      Filter.atTop Filter.atTop := by
+  apply Filter.tendsto_atTop.2
+  intro y
+  filter_upwards [Filter.tendsto_atTop.1 hS (2+|y|)] with n hn
+  have hpos : 0 ≤ S n := by linarith [abs_nonneg y]
+  nlinarith [sq_nonneg (S n-1), le_abs_self y, mul_nonneg (sq_nonneg μ) hpos,
+    sq_nonneg ((3-(μ^2+S n))/2-c n)]
+
 end CapGenerator
 
 #print axioms CapGenerator.charge_comm
@@ -236,3 +261,6 @@ end CapGenerator
 #print axioms CapGenerator.joint_rate_comm
 #print axioms CapGenerator.joint_taylor_comm
 #print axioms CapGenerator.joint_dyson_quintic
+
+#print axioms CapGenerator.gaussian_shift_norm
+#print axioms CapGenerator.shift_norm_diverges

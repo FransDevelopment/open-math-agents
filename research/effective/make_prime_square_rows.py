@@ -25,7 +25,7 @@ def rows():
         q, g, e = pocklington_row(p)
         print(f"private theorem square_{p} : ∃ W, Candidate ({p}*{p}) W := by")
         print(f"  apply square_witness {p} {q} (by decide) (by decide)")
-        print(f"    (pock% [2; ({q}, {g}, 2 ^ {e})]) (by decide) (by decide) (by decide)\n")
+        print(f"    (prime_cert% [small {{2}}, pock ({q}, {g}, 2 ^ {e})]) (by decide) (by decide) (by decide)\n")
 
 
 if __name__ == "__main__":

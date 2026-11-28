@@ -33,6 +33,13 @@ For N independent Dirichlet modes in their product vacuum, optionally with the s
 
     4 (Σⱼ ωⱼ²) [(1+2Rm)²+Σⱼ ωⱼ] .
 
+There is also a fixed-cut continuum obstruction for the embedding term itself. At t=0, U=1+2RL is a single real Gaussian quadrature of the N-mode state, with mean μ=1+2Rm and variance S=Σⱼωⱼ. Its fourth moment is μ⁴+6μ²S+3S². Since E=(3−U²)/2, this gives
+
+    Var(E₀,N) = μ² S + S²/2,
+    ‖(E₀,N−c_N)Ω‖² = Var(E₀,N) + (⟨E₀,N⟩−c_N)² .
+
+Consequently every sequence of real scalar counterterms gives unbounded vector norms in the common Fock space with higher modes in their vacuum. In these units S≥4N and the squared norm is at least 8N². The paired charge is exactly P(0)=1 for every cutoff. The obstruction applies to the isolated unsmeared term on this vacuum at the initial cut.
+
 The ordered Bessel zeros give ωⱼ∼πj/R. The slope divided by N⁵ approaches 2π³/(3R³). This asymptotic concerns derivatives taken separately at zero for each finite cutoff. A fixed positive time continuum limit and the representation of the remaining gravitational edge fields are open. [Bessel recurrences](https://dlmf.nist.gov/10.6) · [Positive zero asymptotics](https://dlmf.nist.gov/10.21.E19)
 
 The Lean file addresses the central polynomial commutator, determinant and expectation derivatives, finite-mode normalizations, positivity, the oscillator velocity identity and the finite-sum simplification. Its inputs include the symplectic normalization, Bessel profile and coherent-state variance. The numerical check evaluates charge products as finite oscillator matrices on the displaced vacuum. Degree four suffices, so eight number states capture the matrix element exactly before floating-point evaluation.

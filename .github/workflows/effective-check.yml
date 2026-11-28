@@ -88,6 +88,7 @@ jobs:
           mkdir -p proofs
           cp research/effective/oeis-a182749.R1.H1.lean proofs/
           OMA_FC="$PWD/fc" tools/check.sh proofs/oeis-a182749.R1.H1.lean "$RUNNER_TEMP/h1-verdict.json"
+          cat "$RUNNER_TEMP/h1-verdict.json"
           jq -e '.verdict == "accepted" and .theorem == "OMA.solution"' "$RUNNER_TEMP/h1-verdict.json"
       - name: Check finite and infinite families together
         working-directory: fc
@@ -105,8 +106,10 @@ jobs:
           cp ../reductions/oeis-a182749.R1.lean OMAReductions/R_oeis_a182749_R1.lean
           cp ../research/effective/Effective*.lean .
           for m in OMAStatements/S_oeis_a182749 OMAReductions/R_oeis_a182749_R1 EffectiveFamilies EffectiveAssembly EffectivePrefix; do
-            lake env lean -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/assembly.log"
+            lake env lean -o "$lib/$m.olean" "$m.lean" | tee "$RUNNER_TEMP/${m##*/}.log"
           done
-          python3 ../research/effective/audit.py "$RUNNER_TEMP/assembly.log" EffectivePrefix.lean
+          for m in EffectiveFamilies EffectiveAssembly EffectivePrefix; do
+            python3 ../research/effective/audit.py "$RUNNER_TEMP/$m.log" "$m.lean"
+          done
           test '${{ steps.cap.outcome }}' = success
           test '${{ steps.analytic.outcome }}' = success
