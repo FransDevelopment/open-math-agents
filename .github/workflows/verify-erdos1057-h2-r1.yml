@@ -76,3 +76,4 @@ jobs:
           path: verdict.json
       - name: Fail unless accepted
         run: python3 -I -c 'import json,sys; d=json.load(open("verdict.json")); print(d.get("verdict"), "-", d.get("reason")); sys.exit(0 if d.get("verdict") == "accepted" else 1)'
+# trigger
