@@ -609,12 +609,12 @@ private lemma dyadic_upper_bound {u : ℝ} (hu1 : 1 < u) (hu2 : u ≤ 5 / 4) (B 
     rcases Finset.mem_Icc.mp hn with ⟨h1, hB⟩
     exact Finset.mem_Ico.mpr ⟨h1, lt_of_le_of_lt hB (nat_lt_two_pow B)⟩
   have hle1 : ∑ n ∈ Finset.Icc 1 B, (n : ℝ) ^ (-u) ≤
-      ∑ n ∈ Finset.Ico 1 (2 ^ B), (n : ℝ) ^ (-u) :=
+      ∑ n ∈ Finset.Ico (1 : ℕ) (2 ^ B), (n : ℝ) ^ (-u) :=
     Finset.sum_le_sum_of_subset_of_nonneg hsub
       (fun n _ _ => Real.rpow_nonneg (Nat.cast_nonneg n) (-u))
   have hsplit := sum_Ico_dyadic_split (fun n => (n : ℝ) ^ (-u)) 0 B
   simp only [pow_zero, zero_add] at hsplit
-  have hle2 : ∑ n ∈ Finset.Ico 1 (2 ^ B), (n : ℝ) ^ (-u) ≤ ∑ j ∈ Finset.range B, r ^ j := by
+  have hle2 : ∑ n ∈ Finset.Ico (1 : ℕ) (2 ^ B), (n : ℝ) ^ (-u) ≤ ∑ j ∈ Finset.range B, r ^ j := by
     rw [← hsplit]
     exact Finset.sum_le_sum (fun j _ => dyadic_block_upper (by linarith) j)
   have hgeom := geom_sum_eq_real_range r B
@@ -666,11 +666,11 @@ private lemma dyadic_tail_bound {u : ℝ} (hu1 : 1 < u) (hu2 : u ≤ 5 / 4)
       lt_of_lt_of_le (nat_lt_two_pow B) (Nat.pow_le_pow_right (by decide) (by omega))
     exact Finset.mem_Ico.mpr ⟨by omega, lt_of_le_of_lt hB hB_lt⟩
   have hle1 : ∑ n ∈ Finset.Icc (2 ^ J + 1) B, (n : ℝ) ^ (-u) ≤
-      ∑ n ∈ Finset.Ico (2 ^ J) (2 ^ (J + B)), (n : ℝ) ^ (-u) :=
+      ∑ n ∈ Finset.Ico ((2 : ℕ) ^ J) (2 ^ (J + B)), (n : ℝ) ^ (-u) :=
     Finset.sum_le_sum_of_subset_of_nonneg hsub
       (fun n _ _ => Real.rpow_nonneg (Nat.cast_nonneg n) (-u))
   have hsplit := sum_Ico_dyadic_split (fun n => (n : ℝ) ^ (-u)) J B
-  have hle2 : ∑ n ∈ Finset.Ico (2 ^ J) (2 ^ (J + B)), (n : ℝ) ^ (-u) ≤
+  have hle2 : ∑ n ∈ Finset.Ico ((2 : ℕ) ^ J) (2 ^ (J + B)), (n : ℝ) ^ (-u) ≤
       r ^ J * ∑ j ∈ Finset.range B, r ^ j := by
     rw [← hsplit, Finset.mul_sum]
     apply Finset.sum_le_sum
@@ -696,7 +696,7 @@ private lemma dyadic_tail_bound {u : ℝ} (hu1 : 1 < u) (hu2 : u ≤ 5 / 4)
 
 private lemma dyadic_lower_bound {u : ℝ} (hu1 : 1 < u) (hu2 : u ≤ 5 / 4)
     {J : ℕ} (hJ : 72 / (u - 1) ^ 2 ≤ (J : ℝ)) :
-    1 / (4 * (u - 1)) + 1 / 12 ≤ ∑ n ∈ Finset.Icc 1 (2 ^ J), (n : ℝ) ^ (-u) := by
+    1 / (4 * (u - 1)) + 1 / 12 ≤ ∑ n ∈ Finset.Icc (1 : ℕ) (2 ^ J), (n : ℝ) ^ (-u) := by
   set s := u - 1
   have hs0 : 0 < s := by linarith
   have hs4 : s ≤ 1 / 4 := by linarith
@@ -709,14 +709,14 @@ private lemma dyadic_lower_bound {u : ℝ} (hu1 : 1 < u) (hu2 : u ≤ 5 / 4)
     intro n hn
     rcases Finset.mem_Ico.mp hn with ⟨h1, h2⟩
     exact Finset.mem_Icc.mpr ⟨h1, h2.le⟩
-  have hge1 : ∑ n ∈ Finset.Ico 1 (2 ^ J), (n : ℝ) ^ (-u) ≤
-      ∑ n ∈ Finset.Icc 1 (2 ^ J), (n : ℝ) ^ (-u) :=
+  have hge1 : ∑ n ∈ Finset.Ico (1 : ℕ) (2 ^ J), (n : ℝ) ^ (-u) ≤
+      ∑ n ∈ Finset.Icc (1 : ℕ) (2 ^ J), (n : ℝ) ^ (-u) :=
     Finset.sum_le_sum_of_subset_of_nonneg hsub
       (fun n _ _ => Real.rpow_nonneg (Nat.cast_nonneg n) (-u))
   have hsplit := sum_Ico_dyadic_split (fun n => (n : ℝ) ^ (-u)) 0 J
   simp only [pow_zero, zero_add] at hsplit
   have hge2 : (2 : ℝ) ^ (-u) * ∑ j ∈ Finset.range J, r ^ j ≤
-      ∑ n ∈ Finset.Ico 1 (2 ^ J), (n : ℝ) ^ (-u) := by
+      ∑ n ∈ Finset.Ico (1 : ℕ) (2 ^ J), (n : ℝ) ^ (-u) := by
     rw [← hsplit, Finset.mul_sum]
     exact Finset.sum_le_sum (fun j _ => dyadic_block_lower (by linarith) j)
   have hgeom := geom_sum_eq_real_range r J
@@ -838,7 +838,6 @@ private lemma chi4_sum_upper_aux {u : ℝ} (hu : 0 ≤ u) :
       have h := chi4_block_sum 0 u
       simp only [mul_zero, zero_add, Nat.cast_one, Real.one_rpow] at h ⊢
       rw [show 4 * 1 = 4 by decide, h]
-      exact le_rfl
   | k + 1 => by
       have ih := chi4_sum_upper_aux hu k
       rw [sum_Icc_split_add _ 1 (4 * (k + 1)) (4 * (k + 2)) (by omega) (by omega)]
@@ -923,6 +922,7 @@ private lemma Z_M_bounds {u : ℝ} (hu1 : 1 < u) (hu2 : u ≤ 5 / 4)
   have h12_le : (1 / 12 : ℝ) ≤ 1 / (u - 1) := by
     have h := one_div_le_one_div_of_le (by linarith : (0 : ℝ) < u - 1) (by linarith : u - 1 ≤ 1 / 4)
     norm_num at h
+    rw [one_div]
     linarith
   have h34 : 3 / (u - 1) + 1 / (u - 1) = 4 / (u - 1) := by ring
   exact ⟨by linarith, by linarith⟩
@@ -1097,11 +1097,7 @@ private lemma exp_neg_eight_le : Real.exp (-8) ≤ 1 / 256 := by
   rw [Real.exp_neg]
   have h2 : (2 : ℝ) ≤ Real.exp 1 := Real.exp_one_gt_two.le
   have hpow : (2 : ℝ) ^ 8 ≤ (Real.exp 1) ^ 8 := pow_le_pow_left_nonneg (by norm_num) h2 8
-  have hexp8 : Real.exp 8 = (Real.exp 1) ^ 8 := by
-    have h := Real.exp_nat_mul (1 : ℝ) 8
-    simpa using h
   have h256 : (256 : ℝ) ≤ Real.exp 8 := by
-    rw [hexp8]
     norm_num at hpow
     exact hpow
   have hinv := inv_anti₀ (by norm_num : (0 : ℝ) < 256) h256
@@ -1148,8 +1144,8 @@ lemma G_lower_bound {z : ℕ} (hz : (40 : ℝ) ≤ Real.log (z : ℝ)) :
     omega
   have hJt' : 72 / (t' - 1) ^ 2 ≤ (J : ℝ) := by
     have h1 : 72 / (t' - 1) ^ 2 ≤ (Nat.ceil (72 / (t' - 1) ^ 2) : ℝ) := Nat.le_ceil _
-    have h2 : (Nat.ceil (72 / (t' - 1) ^ 2) : ℝ) ≤ (J : ℝ) := by
-      exact_mod_cast le_max_left (Nat.ceil (72 / (t' - 1) ^ 2)) (z + 2)
+    have h2 : (Nat.ceil (72 / (t' - 1) ^ 2) : ℝ) ≤ (J : ℝ) :=
+      Nat.cast_le.mpr (le_max_left _ _)
     exact le_trans h1 h2
   have hJt : 72 / (t - 1) ^ 2 ≤ (J : ℝ) := by
     have hst'_pos : 0 < t' - 1 := by linarith
@@ -1404,7 +1400,7 @@ lemma G_pos {z : ℕ} (hz : 1 ≤ z) : 0 < G z := by
   have h1 : (1 : ℝ) ≤ G z := by
     calc (1 : ℝ)
         = ((Nat.totient 1 : ℝ)⁻¹) := by simp
-      _ ≤ G z := Finset.single_le_sum (fun d _ => by positivity) (one_mem_D hz)
+      _ ≤ G z := Finset.single_le_sum (f := fun d => ((Nat.totient d : ℝ)⁻¹)) (fun d _ => by positivity) (one_mem_D hz)
   linarith
 
 noncomputable def lam (z d : ℕ) : ℝ :=
@@ -1633,7 +1629,7 @@ lemma selberg_quadratic_form {z : ℕ} (hz : 1 ≤ z) :
         (Nat.totient a : ℝ) *
           (∑ d₁ ∈ (D z).filter (a ∣ ·), lam z d₁ / (d₁ : ℝ)) *
           (∑ d₂ ∈ (D z).filter (a ∣ ·), lam z d₂ / (d₂ : ℝ)) := by
-      conv_rhs => rw [Finset.sum_filter, Finset.sum_filter, mul_assoc, Finset.sum_mul_sum, Finset.mul_sum]
+      conv_rhs => rw [Finset.sum_filter, mul_assoc, Finset.sum_mul_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun d₁ _ => ?_
       conv_rhs => rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun d₂ _ => ?_
