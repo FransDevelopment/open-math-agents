@@ -21,7 +21,7 @@ def D (z : ℕ) : Finset ℕ :=
 noncomputable def G (z : ℕ) : ℝ :=
   ∑ d ∈ D z, ((Nat.totient d : ℝ)⁻¹)
 
-/-! ### Section 1: Elementary real power and arithmetic helpers -/
+/- ### Section 1: Elementary real power and arithmetic helpers -/
 
 private lemma pow_le_pow_left_nonneg {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     ∀ n : ℕ, a ^ n ≤ b ^ n
@@ -98,7 +98,7 @@ private lemma rpow_neg_two_mul_le_inv_sq {n : ℕ} (hn : 1 ≤ n) {u : ℝ} (hu 
     rw [Real.rpow_neg hn0, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, one_div]
   linarith
 
-/-! ### Section 2: Real Dirichlet character chi4 -/
+/- ### Section 2: Real Dirichlet character chi4 -/
 
 private def chi4 (n : ℕ) : ℝ :=
   if n % 4 = 1 then 1 else if n % 4 = 3 then -1 else 0
@@ -134,7 +134,7 @@ private lemma chi4_mul (a b : ℕ) : chi4 (a * b) = chi4 a * chi4 b := by
   rcases ha with ha | ha | ha | ha <;> rcases hb with hb | hb | hb | hb <;>
     rw [ha, hb] <;> norm_num
 
-/-! ### Section 3: Unified finite Euler product expansion via smoothSet -/
+/- ### Section 3: Unified finite Euler product expansion via smoothSet -/
 
 private def smoothSet (S : Finset ℕ) (K : ℕ) : Finset ℕ :=
   (Finset.Icc 1 ((∏ p ∈ S, p) ^ K)).filter
@@ -351,7 +351,7 @@ private lemma smoothSet_one_filter_subset_D (M z : ℕ) :
   · intro p hp
     exact (Finset.mem_filter.mp (hdpf p hp)).2.2
 
-/-! ### Section 4: Finite geometric sum and product Lipschitz bound -/
+/- ### Section 4: Finite geometric sum and product Lipschitz bound -/
 
 private lemma geom_sum_eq_real_range (r : ℝ) :
     ∀ n : ℕ, (1 - r) * (∑ k ∈ Finset.range n, r ^ k) = 1 - r ^ n
@@ -486,7 +486,7 @@ private lemma abs_prod_inv_sub_sum_smoothSet_le {f : ℕ → ℝ} (hf1 : f 1 = 1
     (fun p hp => geom_sum_approx (hf_half p hp) K)
   exact le_trans hlip (prod_error_le_one_twelfth hSM)
 
-/-! ### Section 5: Finite dyadic bounds for n^(-u) and inverse-square telescoping -/
+/- ### Section 5: Finite dyadic bounds for n^(-u) and inverse-square telescoping -/
 
 private lemma two_rpow_neg_bounds {u : ℝ} (hu1 : 1 < u) (hu2 : u ≤ 5 / 4) :
     1 - (u - 1) ≤ (2 : ℝ) ^ (-(u - 1)) ∧
@@ -556,8 +556,7 @@ private lemma dyadic_block_upper {u : ℝ} (hu : 0 ≤ u) (j : ℕ) :
   have hsum := Finset.sum_le_sum hterm
   rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] at hsum
   have hcard : 2 ^ (j + 1) - 2 ^ j = 2 ^ j := by
-    rw [pow_succ]
-    omega
+    rw [pow_succ, mul_two, Nat.add_sub_cancel]
   rw [hcard, Nat.cast_pow, Nat.cast_ofNat] at hsum
   have hid : (2 : ℝ) ^ j * ((2 : ℝ) ^ j) ^ (-u) = ((2 : ℝ) ^ (-(u - 1))) ^ j := by
     rw [← Real.rpow_natCast (2 : ℝ) j, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
@@ -580,8 +579,7 @@ private lemma dyadic_block_lower {u : ℝ} (hu : 0 ≤ u) (j : ℕ) :
   have hsum := Finset.sum_le_sum hterm
   rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul] at hsum
   have hcard : 2 ^ (j + 1) - 2 ^ j = 2 ^ j := by
-    rw [pow_succ]
-    omega
+    rw [pow_succ, mul_two, Nat.add_sub_cancel]
   rw [hcard, Nat.cast_pow, Nat.cast_pow, Nat.cast_ofNat] at hsum
   have hid : (2 : ℝ) ^ j * ((2 : ℝ) ^ (j + 1)) ^ (-u) =
       (2 : ℝ) ^ (-u) * ((2 : ℝ) ^ (-(u - 1))) ^ j := by
@@ -776,7 +774,7 @@ private lemma sum_inv_sq_le_two_A (B : ℕ) :
     have hpos : (0 : ℝ) ≤ 1 / (B : ℝ) := div_nonneg zero_le_one (Nat.cast_nonneg B)
     linarith
 
-/-! ### Section 6: Finite alternating chi4 sum bounds -/
+/- ### Section 6: Finite alternating chi4 sum bounds -/
 
 private lemma chi4_block_sum (j : ℕ) (u : ℝ) :
     ∑ n ∈ Finset.Icc (4 * j + 1) (4 * j + 4), chi4 n * (n : ℝ) ^ (-u) =
@@ -862,7 +860,7 @@ private lemma chi4_sum_bounds {u : ℝ} (hu : 1 ≤ u) {m : ℕ} (hm : 1 ≤ m) 
   have hnonneg : 0 ≤ ((4 * k + 3 : ℕ) : ℝ) ^ (-u) := Real.rpow_nonneg (Nat.cast_nonneg _) (-u)
   linarith
 
-/-! ### Section 7: Finite Euler products Z_M, L_M, F_M, E_M and exact identity -/
+/- ### Section 7: Finite Euler products Z_M, L_M, F_M, E_M and exact identity -/
 
 private noncomputable def Z_M (M : ℕ) (u : ℝ) : ℝ :=
   ∏ p ∈ P M, (1 - (p : ℝ) ^ (-u))⁻¹
@@ -1093,7 +1091,7 @@ private lemma Z_div_L_eq {M : ℕ} (hM : 2 ≤ M) {u : ℝ} (hu : 1 ≤ u) :
   rw [hprod3, hprod_other]
   ring
 
-/-! ### Section 8: Rankin's trick and the main lower bound G_lower_bound -/
+/- ### Section 8: Rankin's trick and the main lower bound G_lower_bound -/
 
 private lemma exp_neg_eight_le : Real.exp (-8) ≤ 1 / 256 := by
   rw [Real.exp_neg]
@@ -1316,7 +1314,7 @@ lemma G_lower_bound {z : ℕ} (hz : (40 : ℝ) ≤ Real.log (z : ℝ)) :
   exact le_trans hmain_lb (le_trans hmain_le_D hD_le_G)
 
 
-/-! ### Section 1: Square-product reduction -/
+/- ### Section 1: Square-product reduction -/
 
 lemma sq_mul_cube_of_isSquare_mul {u₁ v₁ u₂ v₂ : ℕ}
     (hv₁ : 0 < v₁) (hv₂ : 0 < v₂) (hsq : IsSquare (v₁ * v₂)) :
@@ -1356,7 +1354,7 @@ lemma sq_mul_cube_of_isSquare_mul {u₁ v₁ u₂ v₂ : ℕ}
   rw [← hv₁_eq, ← hv₂_eq]
   ring
 
-/-! ### Section 2: Fermat `3 mod 4` decomposition -/
+/- ### Section 2: Fermat `3 mod 4` decomposition -/
 
 lemma sum_two_sq_factor {m : ℕ} (hm : 0 < m) (hsq : ∃ A B : ℕ, m = A ^ 2 + B ^ 2) :
     ∃ s b : ℕ, 0 < s ∧ 0 < b ∧ m = s ^ 2 * b ∧ ∀ p ∈ b.primeFactors, p % 4 ≠ 3 := by
@@ -1376,7 +1374,7 @@ lemma sum_two_sq_factor {m : ℕ} (hm : 0 < m) (hsq : ∃ A B : ℕ, m = A ^ 2 +
   refine ⟨s, b, hs, hb, hm_eq, fun p hp => ?_⟩
   exact Nat.mod_four_ne_three_of_mem_primeFactors_of_isSquare_neg_one hp hneg1
 
-/-! ### Section 3: Elementary Selberg upper sieve -/
+/- ### Section 3: Elementary Selberg upper sieve -/
 
 lemma mem_D_iff {z d : ℕ} :
     d ∈ D z ↔ 1 ≤ d ∧ d ≤ z ∧ Squarefree d ∧ ∀ p ∈ d.primeFactors, p % 4 = 3 := by
@@ -1524,11 +1522,8 @@ lemma selberg_linear_inversion {z a : ℕ} (ha : a ∈ D z) :
         simp only [Finset.mem_filter, Nat.mem_divisors] at hd₁ hd₂
         have h1 : d₁ * (e / d₁) = e := Nat.mul_div_cancel' hd₁.1.1
         have h2 : d₂ * (e / d₂) = e := Nat.mul_div_cancel' hd₂.1.1
-        have hq_pos : 0 < e / d₁ := by
-          by_contra h0
-          have h0' : e / d₁ = 0 := by omega
-          rw [h0', mul_zero] at h1
-          exact hd₁.1.2 h1.symm
+        have hq_pos : 0 < e / d₁ :=
+          Nat.pos_of_ne_zero fun h0 => hd₁.1.2 (by rw [h0, mul_zero] at h1; exact h1.symm)
         rw [heq] at h1 hq_pos
         exact Nat.mul_right_cancel hq_pos (h1.trans h2.symm)
       · intro r hr
@@ -1538,11 +1533,8 @@ lemma selberg_linear_inversion {z a : ℕ} (ha : a ∈ D z) :
           calc e = a * (e / a) := (Nat.mul_div_cancel' hae).symm
             _ = a * (r * k) := by rw [hk]
             _ = a * k * r := by ring
-        have hak_pos : 0 < a * k := by
-          by_contra h0
-          have h0' : a * k = 0 := by omega
-          rw [h0', zero_mul] at he_eq
-          exact he_ne he_eq
+        have hak_pos : 0 < a * k :=
+          Nat.pos_of_ne_zero fun h0 => he_ne (by rw [h0, zero_mul] at he_eq; exact he_eq)
         refine ⟨a * k, ?_, ?_⟩
         · simp only [Finset.mem_filter, Nat.mem_divisors]
           exact ⟨⟨⟨r, he_eq⟩, he_ne⟩, dvd_mul_right a k⟩
@@ -1641,9 +1633,9 @@ lemma selberg_quadratic_form {z : ℕ} (hz : 1 ≤ z) :
         (Nat.totient a : ℝ) *
           (∑ d₁ ∈ (D z).filter (a ∣ ·), lam z d₁ / (d₁ : ℝ)) *
           (∑ d₂ ∈ (D z).filter (a ∣ ·), lam z d₂ / (d₂ : ℝ)) := by
-      rw [Finset.sum_filter, Finset.sum_filter, mul_assoc, Finset.sum_mul_sum, Finset.mul_sum]
+      conv_rhs => rw [Finset.sum_filter, Finset.sum_filter, mul_assoc, Finset.sum_mul_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun d₁ _ => ?_
-      rw [Finset.mul_sum]
+      conv_rhs => rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun d₂ _ => ?_
       by_cases h1 : a ∣ d₁ <;> by_cases h2 : a ∣ d₂ <;> simp [h1, h2] <;> ring
     rw [hinner, selberg_linear_inversion ha]
@@ -1734,7 +1726,7 @@ lemma div_totient_eq_sum_inv_totient :
       have hfst : p₁.1 = p₂.1 := by rw [h1, h2, heq]
       have hp₁_pos : 0 < p₁.1 :=
         Nat.pos_of_dvd_of_pos hp₁.1.1 (by omega : 0 < a)
-      have hsnd : p₁.2 = p₂.2 := Nat.mul_left_cancel hp₁_pos (by rwa [hfst] at heq)
+      have hsnd : p₁.2 = p₂.2 := Nat.mul_left_cancel hp₁_pos (by rw [← hfst] at heq; exact heq)
       exact Prod.ext hfst hsnd
     · intro c hc
       simp only [Nat.mem_divisors] at hc
@@ -1776,7 +1768,7 @@ lemma abs_lam_le_one {z d : ℕ} (hz : 1 ≤ z) (hd : d ∈ D z) : |lam z d| ≤
       have hμe :
           ArithmeticFunction.moebius e =
             ArithmeticFunction.moebius d * ArithmeticFunction.moebius (e / d) := by
-        rw [← hmul_eq]
+        conv_lhs => rw [← hmul_eq]
         exact ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hcop
       have hμq_sq : ArithmeticFunction.moebius (e / d) ^ 2 = 1 :=
         ArithmeticFunction.moebius_sq_eq_one_of_squarefree hq_sf
@@ -1794,7 +1786,7 @@ lemma abs_lam_le_one {z d : ℕ} (hz : 1 ≤ z) (hd : d ∈ D z) : |lam z d| ≤
             (ArithmeticFunction.moebius d : ℝ) := by
         exact_mod_cast hμ_prod_int
       have hφe : Nat.totient e = Nat.totient d * Nat.totient (e / d) := by
-        rw [← hmul_eq]
+        conv_lhs => rw [← hmul_eq]
         exact Nat.totient_mul hcop
       rw [hμ_prod, hφe, Nat.cast_mul]
       simp only [div_eq_mul_inv, mul_inv_rev]
@@ -1898,14 +1890,9 @@ lemma card_multiples_Icc (N L : ℕ) (hL : 0 < L) :
       refine ⟨m / L, ?_, Nat.div_mul_cancel hLm⟩
       simp only [Finset.mem_Icc]
       constructor
-      · by_contra h0
-        have h0' : m / L = 0 := by omega
-        have hmul := Nat.div_mul_cancel hLm
-        rw [h0', zero_mul] at hmul
-        omega
+      · exact Nat.div_pos (Nat.le_of_dvd (by omega) hLm) hL
       · exact (Nat.le_div_iff_mul_le hL).mpr (by rw [Nat.div_mul_cancel hLm]; exact hmN)
-  rw [← hcard, Nat.card_Icc]
-  omega
+  rw [← hcard, Nat.card_Icc, Nat.add_sub_cancel]
 
 lemma selberg_sieve_upper_bound {N z : ℕ} (hz : 1 ≤ z) :
     (((Finset.Icc 1 N).filter (fun m => ∀ p ∈ m.primeFactors, p % 4 ≠ 3)).card : ℝ) ≤
@@ -1953,8 +1940,7 @@ lemma selberg_sieve_upper_bound {N z : ℕ} (hz : 1 ≤ z) :
       refine Finset.sum_congr rfl fun m _ => ?_
       rw [sq, Finset.sum_filter, Finset.sum_mul_sum]
       refine Finset.sum_congr rfl fun d₁ _ => Finset.sum_congr rfl fun d₂ _ => ?_
-      rw [Nat.lcm_dvd_iff]
-      by_cases h1 : d₁ ∣ m <;> by_cases h2 : d₂ ∣ m <;> simp [h1, h2]
+      by_cases h1 : d₁ ∣ m <;> by_cases h2 : d₂ ∣ m <;> simp [Nat.lcm_dvd_iff, h1, h2]
     rw [h1, Finset.sum_comm]
     refine Finset.sum_congr rfl fun d₁ hd₁ => ?_
     rw [Finset.sum_comm]
@@ -2060,13 +2046,13 @@ lemma selberg_sieve_upper_bound {N z : ℕ} (hz : 1 ≤ z) :
               (lam z d₁ * lam z d₂) := hsplit
     _ ≤ (N : ℝ) / G z + (z : ℝ) ^ 2 := add_le_add_right herr _
 
-/-! ### Section 4: Telescoping sums and sum-of-two-squares upper bound -/
+/- ### Section 4: Telescoping sums and sum-of-two-squares upper bound -/
 
 lemma sum_inv_sq_tail_le_sub (K M : ℕ) (hK : 1 ≤ K) (hKM : K ≤ M) :
     ∑ s ∈ Finset.Icc (K + 1) M, (1 : ℝ) / (s : ℝ) ^ 2 ≤ (1 : ℝ) / (K : ℝ) - (1 : ℝ) / (M : ℝ) := by
   induction M, hKM using Nat.le_induction with
   | base =>
-    rw [Finset.Icc_eq_empty_of_lt (by omega : K < K + 1), Finset.sum_empty, sub_self]; exact le_rfl
+    rw [Finset.Icc_eq_empty_of_lt (by omega : K < K + 1), Finset.sum_empty, sub_self]
   | succ m hm ih =>
     rw [Finset.sum_Icc_succ_top (by omega : K + 1 ≤ m + 1)]
     have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
@@ -2196,7 +2182,7 @@ lemma no_three_mod_four_card_le
         ≤ (Y ^ ((1 : ℝ) / 4)) ^ 2 := by
           nlinarith [hz_pos_r, hz_le_Y4, Real.rpow_nonneg hY_pos.le ((1 : ℝ) / 4)]
       _ = (Y ^ ((1 : ℝ) / 4)) ^ (2 : ℝ) := by
-          simpa using (Real.rpow_natCast (Y ^ ((1 : ℝ) / 4)) 2).symm
+          simp
       _ = Y ^ ((1 : ℝ) / 4 * 2) := (Real.rpow_mul hY_pos.le _ _).symm
       _ = Y ^ ((1 : ℝ) / 2) := by congr 1; norm_num
       _ = Real.sqrt Y := (Real.sqrt_eq_rpow Y).symm
@@ -2307,7 +2293,7 @@ lemma sum_two_sq_card_le
             ≤ (Y ^ ((1 : ℝ) / 4)) ^ 2 := by
               nlinarith [hs_pos, hs_le_Y4, Real.rpow_nonneg hY_pos.le ((1 : ℝ) / 4)]
           _ = (Y ^ ((1 : ℝ) / 4)) ^ (2 : ℝ) := by
-              simpa using (Real.rpow_natCast (Y ^ ((1 : ℝ) / 4)) 2).symm
+              simp
           _ = Y ^ ((1 : ℝ) / 4 * 2) := (Real.rpow_mul hY_pos.le _ _).symm
           _ = Y ^ ((1 : ℝ) / 2) := by congr 1; norm_num
           _ = Real.sqrt Y := (Real.sqrt_eq_rpow Y).symm
@@ -2402,7 +2388,7 @@ lemma sum_two_sq_card_le
     _ ≤ 244 * Y / Real.sqrt (Real.log Y) + Y / Real.sqrt (Real.log Y) := add_le_add hsmall hlarge
     _ = 245 * Y / Real.sqrt (Real.log Y) := by ring
 
-/-! ### Section 5: Final assembly -/
+/- ### Section 5: Final assembly -/
 
 lemma alpha_lt_quarter : Erdos1081.alpha < 1 / 4 := by
   unfold Erdos1081.alpha
