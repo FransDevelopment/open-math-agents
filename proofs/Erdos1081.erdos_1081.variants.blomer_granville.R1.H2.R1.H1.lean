@@ -207,7 +207,7 @@ private lemma mul_hom_pow {f : ℕ → ℝ} (hf1 : f 1 = 1)
     {q : ℕ} (hq : 0 < q) : ∀ k : ℕ, f (q ^ k) = f q ^ k
   | 0 => by simp [hf1]
   | k + 1 => by
-      rw [pow_succ, pow_succ, hfmul (Nat.pow_pos hq) hq, mul_hom_pow hf1 hfmul hq k]
+      rw [pow_succ, pow_succ, hfmul (q ^ k) q (Nat.pow_pos hq) hq, mul_hom_pow hf1 hfmul hq k]
 
 private lemma prod_geom_eq_sum_smoothSet {f : ℕ → ℝ} (hf1 : f 1 = 1)
     (hfmul : ∀ a b, 0 < a → 0 < b → f (a * b) = f a * f b)
@@ -283,11 +283,8 @@ private lemma prod_geom_eq_sum_smoothSet {f : ℕ → ℝ} (hf1 : f 1 = 1)
         set m := n / q ^ k
         have hdvd : q ^ k ∣ n := Nat.ordProj_dvd n q
         have hkm_eq : q ^ k * m = n := Nat.mul_div_cancel' hdvd
-        have hm0 : 0 < m := by
-          by_contra hm_le
-          have hm_zero : m = 0 := by omega
-          rw [hm_zero, mul_zero] at hkm_eq
-          omega
+        have hm0 : 0 < m :=
+          Nat.pos_of_ne_zero fun hm_zero => hn0.ne' (by rw [hm_zero, mul_zero] at hkm_eq; exact hkm_eq.symm)
         have hk_le : k ≤ K := hnfac q (Finset.mem_insert_self q S)
         have hm_fac : m.factorization = n.factorization - (q ^ k).factorization :=
           Nat.factorization_div hdvd
@@ -303,7 +300,7 @@ private lemma prod_geom_eq_sum_smoothSet {f : ℕ → ℝ} (hf1 : f 1 = 1)
             have hp_in : p ∈ n.primeFactors :=
               Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp, hpn, hn0.ne'⟩
             rcases Finset.mem_insert.mp (hnpf p hp_in) with rfl | hpS
-            · have hq_ne : m.factorization q ≠ 0 := by
+            · have hq_ne : m.factorization p ≠ 0 := by
                 rw [← Nat.support_factorization] at hp
                 exact Finsupp.mem_support_iff.mp hp
               exact (hq_ne hm_fac_q0).elim
@@ -317,7 +314,7 @@ private lemma prod_geom_eq_sum_smoothSet {f : ℕ → ℝ} (hf1 : f 1 = 1)
       · intro km hkm
         rcases Finset.mem_product.mp hkm with ⟨_, hm⟩
         have hm0 : 0 < km.2 := ((mem_smoothSet_iff hS').mp hm).1
-        rw [← mul_hom_pow hf1 hfmul hq.pos km.1, ← hfmul (Nat.pow_pos hq.pos) hm0]
+        rw [← mul_hom_pow hf1 hfmul hq.pos km.1, ← hfmul (q ^ km.1) km.2 (Nat.pow_pos hq.pos) hm0]
 
 private lemma Icc_subset_smoothSet {M K : ℕ} (hMK : M ≤ K) :
     Finset.Icc 1 M ⊆ smoothSet (P M) K := by
@@ -545,9 +542,9 @@ private lemma sum_Ico_dyadic_split (f : ℕ → ℝ) (a : ℕ) :
       simpa [Nat.add_assoc] using hcon
 
 private lemma dyadic_block_upper {u : ℝ} (hu : 0 ≤ u) (j : ℕ) :
-    ∑ n ∈ Finset.Ico (2 ^ j) (2 ^ (j + 1)), (n : ℝ) ^ (-u) ≤
+    ∑ n ∈ Finset.Ico ((2 : ℕ) ^ j) (2 ^ (j + 1)), (n : ℝ) ^ (-u) ≤
       ((2 : ℝ) ^ (-(u - 1))) ^ j := by
-  have hterm : ∀ n ∈ Finset.Ico (2 ^ j) (2 ^ (j + 1)),
+  have hterm : ∀ n ∈ Finset.Ico ((2 : ℕ) ^ j) (2 ^ (j + 1)),
       (n : ℝ) ^ (-u) ≤ ((2 ^ j : ℕ) : ℝ) ^ (-u) := by
     intro n hn
     have hle : 2 ^ j ≤ n := (Finset.mem_Ico.mp hn).1
@@ -569,8 +566,8 @@ private lemma dyadic_block_upper {u : ℝ} (hu : 0 ≤ u) (j : ℕ) :
 
 private lemma dyadic_block_lower {u : ℝ} (hu : 0 ≤ u) (j : ℕ) :
     (2 : ℝ) ^ (-u) * ((2 : ℝ) ^ (-(u - 1))) ^ j ≤
-      ∑ n ∈ Finset.Ico (2 ^ j) (2 ^ (j + 1)), (n : ℝ) ^ (-u) := by
-  have hterm : ∀ n ∈ Finset.Ico (2 ^ j) (2 ^ (j + 1)),
+      ∑ n ∈ Finset.Ico ((2 : ℕ) ^ j) (2 ^ (j + 1)), (n : ℝ) ^ (-u) := by
+  have hterm : ∀ n ∈ Finset.Ico ((2 : ℕ) ^ j) (2 ^ (j + 1)),
       ((2 ^ (j + 1) : ℕ) : ℝ) ^ (-u) ≤ (n : ℝ) ^ (-u) := by
     intro n hn
     rcases Finset.mem_Ico.mp hn with ⟨hle, hlt⟩
@@ -922,7 +919,7 @@ private lemma Z_M_bounds {u : ℝ} (hu1 : 1 < u) (hu2 : u ≤ 5 / 4)
   have h12_le : (1 / 12 : ℝ) ≤ 1 / (u - 1) := by
     have h := one_div_le_one_div_of_le (by linarith : (0 : ℝ) < u - 1) (by linarith : u - 1 ≤ 1 / 4)
     norm_num at h
-    rw [one_div]
+    rw [one_div (u - 1)]
     linarith
   have h34 : 3 / (u - 1) + 1 / (u - 1) = 4 / (u - 1) := by ring
   exact ⟨by linarith, by linarith⟩
