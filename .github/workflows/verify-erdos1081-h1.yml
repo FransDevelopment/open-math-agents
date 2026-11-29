@@ -1,0 +1,80 @@
+name: verify-erdos1081-h1
+
+on:
+  push:
+    branches: [verify/erdos1081-h1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-erdos1081-h1
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+      FILE: proofs/Erdos1081.erdos_1081.variants.blomer_granville.R1.H2.R1.H1.lean
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/
+            /tools/
+            /reductions/Erdos1081*.lean
+            /proofs/Erdos1081.erdos_1081.variants.blomer_granville.R1.H2.R1.H1.lean
+      - name: Lint
+        run: python3 -I tools/lint.py "$FILE" data/catalog.json
+      - name: Pinned formal-conjectures
+        id: fc
+        run: |
+          sudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma
+          C=$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          echo "commit=$C" >> "$GITHUB_OUTPUT"
+          git init -q "$OMA_FC" && cd "$OMA_FC"
+          git remote add origin https://github.com/google-deepmind/formal-conjectures
+          git fetch -q --depth 1 origin "$C" && git checkout -q FETCH_HEAD
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: verify-erdos1081-h1-v1-${{ steps.fc.outputs.commit }}
+          restore-keys: |
+            verify-erdos-scout-1-v1-${{ steps.fc.outputs.commit }}
+            lean-mnt-v1-${{ steps.fc.outputs.commit }}
+            verify-erdos67-h3-r1-v1-${{ steps.fc.outputs.commit }}
+            verify-erdos-scout-1-v1-
+      - name: Lean toolchain and Mathlib cache
+        env:
+          HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*"; sleep $((i * 20)); done; return 1; }
+          if [ ! -x "$ELAN_HOME/bin/lake" ]; then
+            retry curl -sSfL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+            retry sh /tmp/elan-init.sh -y --default-toolchain none
+          fi
+          if [ "$HIT" != true ]; then
+            cd "$OMA_FC" && retry "$ELAN_HOME/bin/lake" exe cache get
+          fi
+      - name: Compile and audit axioms
+        run: |
+          tools/check.sh "$FILE" "$RUNNER_TEMP/verdict.json" || true
+          echo "=== VERDICT ==="
+          cat "$RUNNER_TEMP/verdict.json"
+          echo ""
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: verdict-erdos1081-h1
+          path: ${{ runner.temp }}/verdict.json
+      - name: Fail unless accepted
+        run: python3 -I -c 'import json,sys,os; d=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"verdict.json"))); print(d.get("verdict"), "-", d.get("reason")); sys.exit(0 if d.get("verdict") == "accepted" else 1)'
